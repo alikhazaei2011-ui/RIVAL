@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
-import { Activity, Bell, Check, ChevronLeft, CircleHelp, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Moon, Play, Plus, Settings, Shield, Swords, Trash2, Trophy, UserRound, Video, X, Zap } from 'lucide-react'
+import { Activity, Bell, Check, ChevronLeft, CircleHelp, Clapperboard, ClipboardCheck, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Medal, Moon, Plus, Settings, Shield, Swords, Trash2, Trophy, UserRound, Video, X, Zap } from 'lucide-react'
 
 type Room = { id: string; invite_code: string; title: string }
 type Profile = { id: string; display_name: string; username?: string | null; bio?: string | null; avatar_url?: string | null }
@@ -11,7 +11,7 @@ type Tab = 'home'|'activities'|'ranking'|'videos'|'profile'|'settings'
 const fa = (n: number) => n.toLocaleString('fa-IR')
 const today = () => new Date().toISOString().slice(0,10)
 const nav: {id:Tab;label:string;icon:any}[] = [
-  {id:'home',label:'خانه',icon:Home},{id:'activities',label:'فعالیت‌ها',icon:Activity},{id:'ranking',label:'رقابت',icon:Swords},{id:'videos',label:'ویتو',icon:Play}
+  {id:'home',label:'خانه',icon:Home},{id:'activities',label:'فعالیت‌ها',icon:ClipboardCheck},{id:'ranking',label:'رقابت',icon:Medal},{id:'videos',label:'ویتو',icon:Clapperboard}
 ]
 export default function App() {
   const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[room,setRoom]=useState<Room|null>(null)
@@ -108,7 +108,7 @@ export default function App() {
       </>}
       {message&&<div className="toast" role="status">{message}<button onClick={()=>setMessage('')}><X size={15}/></button></div>}
     </main></div>
-    <nav className="mobile-nav">{nav.map(n=><button key={n.id} className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><n.icon size={19}/><span>{n.label}</span></button>)}</nav>
+    <nav className="mobile-nav">{nav.map(n=><button key={n.id} className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><n.icon size={21} strokeWidth={2.1}/><span>{n.label}</span></button>)}<button className={tab==='profile'?'active':''} onClick={()=>setTab('profile')}><UserRound size={21} strokeWidth={2.1}/><span>پروفایل</span></button></nav>
     {inviteModal&&<div className="modal-backdrop"><div className="modal-card"><button className="modal-x" onClick={()=>setInviteModal(null)}><X/></button><div className="modal-check"><Check/></div><span className="page-kicker">PRIVATE MATCH CREATED</span><h2>رقابتت ساخته شد!</h2><p>کد زیر رو برای دوستت بفرست.</p><div className="invite-code" dir="ltr">{inviteModal.invite_code}</div><button className="btn btn-dark btn-wide" onClick={()=>{navigator.clipboard?.writeText(inviteModal.invite_code);setMessage('کد دعوت کپی شد.');setInviteModal(null)}}>کپی کد دعوت</button><button className="modal-later" onClick={()=>setInviteModal(null)}>بعداً</button></div></div>}
   </div>
 }
