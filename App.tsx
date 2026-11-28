@@ -11,9 +11,6 @@ const today = () => new Date().toISOString().slice(0, 10)
 export default function App() {
   const [session, setSession] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [email, setEmail] = useState('')
-  const [otp, setOtp] = useState('')
-  const [otpSent, setOtpSent] = useState(false)
   const [room, setRoom] = useState<Room | null>(null)
   const [members, setMembers] = useState<Profile[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
@@ -61,28 +58,14 @@ export default function App() {
     return () => { supabase?.removeChannel(channel) }
   }, [room?.id])
 
-  const sendCode = async () => {
-    if (!supabase || !email.trim()) return
+  const signInWithGoogle = async () => {
+    if (!supabase) return
     setBusy(true); setMessage('')
-    const { error } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { shouldCreateUser: true },
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname },
     })
-    if (error) setMessage(error.message)
-    else { setOtpSent(true); setMessage('کد ورود به ایمیلت فرستاده شد. پوشه Spam را هم بررسی کن.') }
-    setBusy(false)
-  }
-
-  const verifyCode = async () => {
-    if (!supabase || !email.trim() || otp.trim().length < 6) return
-    setBusy(true); setMessage('')
-    const { error } = await supabase.auth.verifyOtp({
-      email: email.trim(),
-      token: otp.trim(),
-      type: 'email',
-    })
-    if (error) setMessage('کد درست نیست یا منقضی شده؛ دوباره بررسی کن.')
-    setBusy(false)
+    if (error) { setMessage(error.message); setBusy(false) }
   }
 
   const createRoom = async () => {
@@ -131,25 +114,15 @@ export default function App() {
           <div className="auth-emblem"><Swords size={30}/></div>
           <div className="eyebrow">TWO PLAYERS · ONE RIVALRY</div>
           <h1>رقابتت رو <span>شروع کن.</span></h1>
-          <p>بدون رمز عبور؛ فقط ایمیلت رو وارد کن و با کدی که برات می‌فرستیم وارد شو.</p>
-          <div className="auth-points"><span><Check size={15}/> ورود امن با کد ایمیل</span><span><Check size={15}/> پیشرفت مشترک</span><span><Check size={15}/> رقابت دونفره</span></div>
+          <p>با حساب گوگل خودت وارد شو و رقابت دونفره‌ات رو شروع کن.</p>
+          <div className="auth-points"><span><Check size={15}/> ورود امن با Google</span><span><Check size={15}/> پیشرفت مشترک</span><span><Check size={15}/> رقابت دونفره</span></div>
         </div>
         <article className="glass-panel auth-card">
-          <div className="auth-card-heading"><span>{otpSent?'کد تأیید رو وارد کن':'ورود یا ساخت حساب'}</span><small>{otpSent?'کد ۶ رقمی ارسال‌شده به ایمیلت رو بنویس':'برای شروع فقط به آدرس ایمیلت نیاز داری'}</small></div>
-          <label htmlFor="rival-email">آدرس ایمیل</label>
-          <input id="rival-email" className="auth-input" type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>{setEmail(e.target.value);if(otpSent){setOtpSent(false);setOtp('')}}} placeholder="you@example.com" disabled={otpSent}/>
-          {otpSent && <>
-            <label htmlFor="rival-otp">کد ۶ رقمی</label>
-            <input id="rival-otp" className="auth-input otp-input" type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\\D/g,'').slice(0,6))} placeholder="••••••" />
-          </>}
-          {!otpSent
-            ? <button className="primary-button submit-button auth-submit" disabled={busy || !email.trim() || !email.includes('@')} onClick={sendCode}>{busy?'در حال ارسال کد…':'ارسال کد ورود به ایمیل'} <LogIn size={17}/></button>
-            : <>
-              <button className="primary-button submit-button auth-submit" disabled={busy || otp.trim().length!==6} onClick={verifyCode}>{busy?'در حال بررسی…':'تأیید کد و ورود'} <Check size={17}/></button>
-              <button className="text-link auth-resend" disabled={busy} onClick={sendCode}>ارسال دوباره کد</button>
-              <button className="text-link auth-resend" disabled={busy} onClick={()=>{setOtpSent(false);setOtp('');setMessage('')}}>تغییر ایمیل</button>
-            </>}
-          <p className="auth-switch-note">کد فقط برای ورود به حساب خودت استفاده می‌شه؛ اون رو در اختیار کسی نذار.</p>
+          <div className="auth-card-heading"><span>ورود یا ساخت حساب</span><small>حساب گوگل خودت رو انتخاب کن</small></div>
+          <button className="primary-button submit-button auth-submit" disabled={busy} onClick={signInWithGoogle}>
+            {busy?'در حال انتقال به گوگل…':'ادامه با Google'} <LogIn size={17}/>
+          </button>
+          <p className="auth-switch-note">با انتخاب حساب گوگل، بدون ساخت رمز جداگانه وارد RIVAL می‌شی.</p>
         </article>
       </section>
       : <>
