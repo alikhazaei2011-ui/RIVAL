@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
-import { Activity, Award, Bell, Check, ChevronLeft, CircleHelp, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Moon, Play, Plus, Settings, Shield, Swords, Target, Trash2, Trophy, UserRound, Video, X, Zap, BarChart3 } from 'lucide-react'
+import { Activity, Bell, Check, ChevronLeft, CircleHelp, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Moon, Play, Plus, Settings, Shield, Swords, Trash2, Trophy, UserRound, Video, X, Zap } from 'lucide-react'
 
 type Room = { id: string; invite_code: string; title: string }
 type Profile = { id: string; display_name: string; username?: string | null; bio?: string | null; avatar_url?: string | null }
