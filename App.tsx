@@ -145,7 +145,7 @@ export default function App() {
   }
   const addVideo = async () => {
     if (!supabase || !room || !session?.user || !videoTitle.trim() || !videoDuration.trim() || !videoUrl.trim()) return
-    if (!/^https?:\\/\\/(www\\.)?(youtube\\.com|youtu\\.be)\\//i.test(videoUrl.trim())) { setMessage('لینک باید مربوط به یوتیوب باشد.'); return }
+    if (!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(videoUrl.trim())) { setMessage('لینک باید مربوط به یوتیوب باشد.'); return }
     setBusy(true)
     const { error } = await supabase.from('rival_videos').insert({ room_id: room.id, user_id: session.user.id, title: videoTitle.trim(), duration: videoDuration.trim(), description: videoDescription.trim(), youtube_url: videoUrl.trim(), points: videoPoints })
     if (error) setMessage(error.message); else { setVideoTitle(''); setVideoDuration(''); setVideoDescription(''); setVideoUrl(''); setVideoPoints(10); await loadShared(room.id); setMessage('ویدیو اضافه شد.') }
