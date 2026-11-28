@@ -69,10 +69,19 @@ export default function App() {
   }
 
   const createRoom = async () => {
-    if (!supabase) return
-    setBusy(true); const { error } = await supabase.rpc('create_rival_room', { room_title: 'رقابت دونفره' })
-    if (error) setMessage(error.message); else { await loadRoom(); setMessage('رقابت ساخته شد؛ کد دعوت را برای نفر دوم بفرست.') }
-    setBusy(false)
+    if (!supabase || busy) return
+    setBusy(true)
+    setMessage('در حال ساخت رقابت…')
+    try {
+      const { data, error } = await supabase.rpc('create_rival_room', { room_title: 'رقابت دونفره' })
+      if (error) throw error
+      await loadRoom()
+      setMessage('درخواست ساخت رقابت ثبت شد. اگر کارت رقابت نمایش داده نشد، یک‌بار تازه‌سازی کن.')
+    } catch (error: any) {
+      setMessage('ساخت رقابت انجام نشد: ' + (error?.message || 'خطای نامشخص'))
+    } finally {
+      setBusy(false)
+    }
   }
   const joinRoom = async () => {
     if (!supabase) return
@@ -127,12 +136,27 @@ export default function App() {
       </section>
       : <>
         <section className="welcome-row"><div><div className="eyebrow"><span className="pulse-dot"/> LIVE TWO-PLAYER CHALLENGE</div><h1>سلام، <span>بازیکن</span>.</h1><p>حساب: {session.user.email}</p></div></section>
-        {!room ? <article className="glass-panel full-panel"><h3>شروع رقابت دونفره</h3><p>یک نفر رقابت را بسازد و کد را برای نفر دوم بفرستد.</p><button className="primary-button submit-button" disabled={busy} onClick={createRoom}><Plus size={17}/> ساخت رقابت و دریافت کد</button><div className="section-title"><h3>یا با کد دعوت وارد شو</h3></div><input value={code} onChange={e=>setCode(e.target.value)} placeholder="کد دعوت" dir="ltr" style={{textTransform:'uppercase'}}/><button className="primary-button submit-button" disabled={busy || code.trim().length<4} onClick={joinRoom}><Users size={17}/> پیوستن به رقابت</button></article>
+        {!room ? <article className="glass-panel full-panel" style={{padding:24,borderRadius:24,background:'linear-gradient(145deg,rgba(124,92,255,.13),rgba(22,25,40,.72))'}}>
+          <div style={{textAlign:'center',padding:'12px 4px 22px'}}>
+            <div style={{width:64,height:64,borderRadius:20,margin:'0 auto 16px',display:'grid',placeItems:'center',background:'rgba(139,112,255,.18)',border:'1px solid rgba(164,143,255,.3)'}}><Swords size={29}/></div>
+            <div className="eyebrow">YOUR NEXT CHALLENGE</div><h2 style={{margin:'10px 0'}}>رقابت دونفره‌ات رو بساز</h2>
+            <p style={{maxWidth:330,margin:'0 auto',lineHeight:1.9,opacity:.75}}>یک رقابت اختصاصی بساز، کدش رو برای دوستت بفرست و پیشرفت‌هاتون رو کنار هم ببینید.</p>
+          </div>
+          <button className="primary-button submit-button" disabled={busy} onClick={createRoom}><Plus size={17}/> {busy?'در حال ساخت رقابت…':'ساخت رقابت و دریافت کد دعوت'}</button>
+          <div style={{display:'flex',alignItems:'center',gap:12,margin:'22px 0',opacity:.55}}><span style={{height:1,background:'currentColor',flex:1}}/><small>یا با کد دوستت وارد شو</small><span style={{height:1,background:'currentColor',flex:1}}/></div>
+          <input value={code} onChange={e=>setCode(e.target.value)} placeholder="کد دعوت دوستت" dir="ltr" style={{textTransform:'uppercase',textAlign:'center',letterSpacing:3,borderRadius:14}}/>
+          <button className="primary-button submit-button" disabled={busy || code.trim().length<4} onClick={joinRoom}><Users size={17}/> پیوستن به رقابت</button>
+        </article>
         : <>
-          <article className="glass-panel full-panel"><div className="section-title"><div><h3>{room.title}</h3><p>کد دعوت را فقط با رقیبت به اشتراک بگذار.</p></div><button className="text-link" onClick={()=>navigator.clipboard?.writeText(room.invite_code)}>کپی کد</button></div><div className="streak-number" dir="ltr">{room.invite_code}</div><p>{members.length}/2 بازیکن عضو هستند</p><button className="text-link" onClick={()=>loadShared(room.id)}><RefreshCw size={15}/> تازه‌سازی</button></article>
+          <article className="glass-panel full-panel" style={{padding:22,borderRadius:24,background:'linear-gradient(135deg,rgba(124,92,255,.2),rgba(20,24,38,.78))'}}>
+            <div className="eyebrow">PRIVATE MATCH · TWO PLAYERS</div>
+            <div className="section-title"><div><h3>{room.title}</h3><p>کد اختصاصی رقابتت؛ برای دوستت بفرست.</p></div><button className="text-link" onClick={()=>{navigator.clipboard?.writeText(room.invite_code);setMessage('کد دعوت کپی شد.')}}>کپی کد</button></div>
+            <div className="streak-number" dir="ltr" style={{textAlign:'center',fontSize:32,letterSpacing:5,padding:'18px 12px',margin:'14px 0',borderRadius:16,background:'rgba(0,0,0,.2)',border:'1px dashed rgba(170,150,255,.45)'}}>{room.invite_code}</div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><p style={{margin:0}}>{members.length}/2 بازیکن عضو هستند</p><button className="text-link" onClick={()=>loadShared(room.id)}><RefreshCw size={15}/> تازه‌سازی</button></div>
+          </article>
           <div className="activity-stats"><div className="glass-panel"><span>امتیاز امروز شما</span><b>{fa(myScore)}</b></div><div className="glass-panel"><span>امتیاز رقیب</span><b>{other?fa(otherScore):'—'}</b></div></div>
           <div className="bottom-nav" style={{position:'static',margin:'16px 0'}}>{(['home','activities','competition'] as const).map(x=><button className="nav-item" onClick={()=>setTab(x)} key={x}>{x==='home'?'خانه':x==='activities'?'فعالیت‌ها':'رقابت'}</button>)}</div>
-          {tab==='activities' || tab==='home' ? <article className="glass-panel full-panel"><div className="section-title"><div><h3>فعالیت‌های مشترک</h3><p>تغییرات روی گوشی هر دو نفر به‌روز می‌شود.</p></div></div><label>عنوان فعالیت</label><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="مثلاً ۳۰ دقیقه مطالعه"/><label>دسته‌بندی</label><select value={category} onChange={e=>setCategory(e.target.value)}><option>سلامتی</option><option>یادگیری</option><option>ورزش</option><option>ذهن و تمرکز</option><option>نظم شخصی</option><option>سایر</option></select><label>امتیاز</label><div className="points-picker"><button onClick={()=>setPoints(p=>Math.max(1,p-5))}>−</button><strong>{fa(points)}</strong><button onClick={()=>setPoints(p=>Math.min(100,p+5))}>+</button></div><button className="primary-button submit-button" disabled={busy||!taskTitle.trim()} onClick={addTask}><Plus size={17}/> افزودن فعالیت</button><div className="task-list">{tasks.map(t=><div className="task-row" key={t.id}><button className="task-check" disabled={!!t.completed_at||t.user_id!==session.user.id} onClick={()=>completeTask(t)}>{t.completed_at?<Check size={15}/>:<Activity size={16}/>}</button><div className="task-copy"><b>{t.title}</b><small>{members.find(m=>m.id===t.user_id)?.display_name||'بازیکن'} · {t.category} · {fa(t.points)} امتیاز</small></div>{t.completed_at?<span className="task-points">انجام شد</span>:null}{t.user_id===session.user.id&&<button className="delete-task" onClick={()=>deleteTask(t)}><Trash2 size={15}/></button>}</div>)}</div></article> : <article className="glass-panel full-panel"><h3>جدول امتیاز امروز</h3><div className="rank-row"><b>{members.find(m=>m.id===session.user.id)?.display_name||'شما'}</b><strong>{fa(myScore)}</strong></div><div className="rank-row"><b>{other?.display_name||'در انتظار نفر دوم'}</b><strong>{other?fa(otherScore):'—'}</strong></div></article>}
+          {tab==='activities' || tab==='home' ? <article className="glass-panel full-panel"><div className="section-title"><div><h3>فعالیت‌های مشترک</h3><p>تغییرات روی گوشی هر دو نفر به‌روز می‌شود.</p></div></div><label>عنوان فعالیت</label><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="مثلاً ۳۰ دقیقه مطالعه"/><label>دسته‌بندی</label><select value={category} onChange={e=>setCategory(e.target.value)}><option>سلامتی</option><option>یادگیری</option><option>ورزش</option><option>ذهن و تمرکز</option><option>نظم شخصی</option><option>سایر</option></select><label>امتیاز</label><div className="points-picker"><button onClick={()=>setPoints(p=>Math.max(1,p-5))}>−</button><strong>{fa(points)}</strong><button onClick={()=>setPoints(p=>Math.min(100,p+5))}>+</button></div><button className="primary-button submit-button" disabled={busy||!taskTitle.trim()} onClick={addTask}><Plus size={17}/> افزودن فعالیت</button><div className="task-list">{tasks.length===0 ? <div style={{textAlign:'center',padding:'30px 16px',marginTop:16,borderRadius:18,border:'1px dashed rgba(160,150,190,.28)',background:'rgba(255,255,255,.025)'}}><div style={{fontSize:30,marginBottom:10}}>⚡</div><b>هنوز پیشرفتی ثبت نشده</b><p style={{margin:'8px auto 0',maxWidth:260,fontSize:13,lineHeight:1.8,opacity:.65}}>اولین فعالیت رو اضافه کن تا مسیر رقابتتون شروع بشه. هر امتیاز، یک قدم جلوتره.</p></div>:tasks.map(t=><div className="task-row" key={t.id}><button className="task-check" disabled={!!t.completed_at||t.user_id!==session.user.id} onClick={()=>completeTask(t)}>{t.completed_at?<Check size={15}/>:<Activity size={16}/>}</button><div className="task-copy"><b>{t.title}</b><small>{members.find(m=>m.id===t.user_id)?.display_name||'بازیکن'} · {t.category} · {fa(t.points)} امتیاز</small></div>{t.completed_at?<span className="task-points">انجام شد</span>:null}{t.user_id===session.user.id&&<button className="delete-task" onClick={()=>deleteTask(t)}><Trash2 size={15}/></button>}</div>)}</div></article> : <article className="glass-panel full-panel"><h3>جدول امتیاز امروز</h3><div className="rank-row"><b>{members.find(m=>m.id===session.user.id)?.display_name||'شما'}</b><strong>{fa(myScore)}</strong></div><div className="rank-row"><b>{other?.display_name||'در انتظار نفر دوم'}</b><strong>{other?fa(otherScore):'—'}</strong></div></article>}
         </>}
       </>}
       {message && <p className="local-warning" role="status">{message}</p>}
