@@ -34,7 +34,7 @@ export default function App() {
     if (!supabase || !session?.user) return null
     const { data: memberships, error } = await supabase.from('rival_room_members').select('room_id').eq('user_id', session.user.id)
     if (error) throw error
-    if (!memberships?.length) { setRoom(null); return null }
+    if (!memberships?.length) return null
     const { data: foundRoom, error: roomError } = await supabase.from('rival_rooms').select('id,invite_code,title').eq('id', memberships[0].room_id).maybeSingle()
     if (roomError) throw roomError
     setRoom(foundRoom)
