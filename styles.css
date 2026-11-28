@@ -206,3 +206,30 @@ h1 span { background:linear-gradient(90deg,#bd9aff,#6ebcf8); color:transparent; 
 .points-picker strong { font-size:22px; min-width:30px; text-align:center; }
 .submit-button { width:100%; margin-top:16px; }
 @media(max-width:760px) { .page-heading { align-items:start; flex-direction:column; } .activity-stats { gap:8px; } .activity-stats .glass-panel { padding:13px 11px; flex-direction:column; align-items:start; gap:6px; } .activity-stats span { font-size:9px; } .activity-stats b { font-size:20px; } .task-row { gap:8px; } .modal-card { padding:18px; } }
+
+
+/* RIVAL authentication experience */
+.auth-layout{min-height:calc(100vh - 150px);display:grid;grid-template-columns:1fr minmax(300px,440px);align-items:center;gap:clamp(28px,7vw,100px);max-width:1000px;margin:0 auto;padding:35px 0}
+.auth-intro{padding:20px 0}
+.auth-emblem{width:64px;height:64px;border-radius:21px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#a17bff,#596fe4 70%,#41c5dd);box-shadow:0 12px 35px #8065ff44;margin-bottom:28px}
+.auth-intro .eyebrow{justify-content:flex-start;margin-bottom:12px}
+.auth-intro h1{font-size:clamp(32px,5vw,52px);line-height:1.35;margin:0 0 12px}
+.auth-intro>p{color:var(--muted);font-size:14px;line-height:2;max-width:430px;margin:0}
+.auth-points{display:flex;flex-wrap:wrap;gap:10px;margin-top:27px}
+.auth-points span{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:30px;padding:8px 11px;color:var(--muted);font-size:10px;background:var(--surface)}
+.auth-points svg{color:#65d8b5}
+.auth-card{padding:clamp(20px,4vw,32px);border-radius:25px;box-shadow:0 25px 80px #0003,inset 0 1px 0 #ffffff0b}
+.auth-card-heading{display:flex;flex-direction:column;gap:5px;margin-bottom:22px}
+.auth-card-heading span{font-size:22px;font-weight:800}
+.auth-card-heading small{font-size:11px;color:var(--muted)}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;border:1px solid var(--border);border-radius:13px;background:#08081255;margin-bottom:23px}
+.auth-switch button{border:0;border-radius:9px;padding:10px;background:transparent;color:var(--muted);font:inherit;font-size:12px}
+.auth-switch button.selected{background:linear-gradient(120deg,#9874ff,#596fe4);color:white;box-shadow:0 5px 16px #826aff30}
+.auth-card label{display:block;color:var(--text);font-size:11px;font-weight:600;margin:15px 0 8px}
+.auth-input{width:100%;height:48px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:#08081266;color:var(--text);font:inherit;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.auth-input:focus{border-color:#9b7bffb0;box-shadow:0 0 0 3px #9b7bff1c}
+.auth-input::placeholder{color:#77748d}
+.auth-hint,.auth-switch-note{font-size:10px;color:var(--muted);line-height:1.9;margin:8px 0 0}
+.auth-submit{height:48px;border-radius:13px;font-size:12px;margin-top:23px}
+.auth-switch-note{text-align:center;margin-top:14px}
+@media(max-width:760px){.auth-layout{min-height:auto;grid-template-columns:1fr;gap:22px;padding:18px 0 35px}.auth-intro{text-align:center;padding:8px 8px 0}.auth-emblem{margin:0 auto 17px;width:55px;height:55px}.auth-intro .eyebrow{justify-content:center}.auth-intro h1{font-size:32px}.auth-intro>p{font-size:12px;margin:auto}.auth-points{justify-content:center;margin-top:17px}.auth-points span{font-size:9px;padding:7px 9px}.auth-card{max-width:460px;width:100%;margin:0 auto}}
