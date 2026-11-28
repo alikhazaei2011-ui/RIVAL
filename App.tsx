@@ -12,8 +12,8 @@ export default function App() {
   const [session, setSession] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [isSignup, setIsSignup] = useState(false)
+  const [otp, setOtp] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
   const [room, setRoom] = useState<Room | null>(null)
   const [members, setMembers] = useState<Profile[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
@@ -61,14 +61,27 @@ export default function App() {
     return () => { supabase?.removeChannel(channel) }
   }, [room?.id])
 
-  const runAuth = async () => {
-    if (!supabase) return
+  const sendCode = async () => {
+    if (!supabase || !email.trim()) return
     setBusy(true); setMessage('')
-    const result = isSignup
-      ? await supabase.auth.signUp({ email: email.trim(), password })
-      : await supabase.auth.signInWithPassword({ email: email.trim(), password })
-    if (result.error) setMessage(result.error.message)
-    else if (isSignup && !result.data.session) setMessage('حساب ساخته شد. اگر تأیید ایمیل فعال باشد، ایمیلت را بررسی کن.')
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { shouldCreateUser: true },
+    })
+    if (error) setMessage(error.message)
+    else { setOtpSent(true); setMessage('کد ورود به ایمیلت فرستاده شد. پوشه Spam را هم بررسی کن.') }
+    setBusy(false)
+  }
+
+  const verifyCode = async () => {
+    if (!supabase || !email.trim() || otp.trim().length < 6) return
+    setBusy(true); setMessage('')
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim(),
+      token: otp.trim(),
+      type: 'email',
+    })
+    if (error) setMessage('کد درست نیست یا منقضی شده؛ دوباره بررسی کن.')
     setBusy(false)
   }
 
@@ -118,19 +131,25 @@ export default function App() {
           <div className="auth-emblem"><Swords size={30}/></div>
           <div className="eyebrow">TWO PLAYERS · ONE RIVALRY</div>
           <h1>رقابتت رو <span>شروع کن.</span></h1>
-          <p>یک حساب برای تو، یک حساب برای رقیبت؛ روی دو گوشی جداگانه.</p>
-          <div className="auth-points"><span><Check size={15}/> پیشرفت مشترک</span><span><Check size={15}/> امتیازدهی زنده</span><span><Check size={15}/> رقابت دونفره</span></div>
+          <p>بدون رمز عبور؛ فقط ایمیلت رو وارد کن و با کدی که برات می‌فرستیم وارد شو.</p>
+          <div className="auth-points"><span><Check size={15}/> ورود امن با کد ایمیل</span><span><Check size={15}/> پیشرفت مشترک</span><span><Check size={15}/> رقابت دونفره</span></div>
         </div>
         <article className="glass-panel auth-card">
-          <div className="auth-card-heading"><span>{isSignup?'حساب جدید بساز':'خوش برگشتی'}</span><small>{isSignup?'فقط چند ثانیه تا شروع رقابت':'وارد حساب RIVAL شو'}</small></div>
-          <div className="auth-switch"><button className={!isSignup?'selected':''} onClick={()=>{setIsSignup(false);setMessage('')}}>ورود</button><button className={isSignup?'selected':''} onClick={()=>{setIsSignup(true);setMessage('')}}>ثبت‌نام</button></div>
+          <div className="auth-card-heading"><span>{otpSent?'کد تأیید رو وارد کن':'ورود یا ساخت حساب'}</span><small>{otpSent?'کد ۶ رقمی ارسال‌شده به ایمیلت رو بنویس':'برای شروع فقط به آدرس ایمیلت نیاز داری'}</small></div>
           <label htmlFor="rival-email">آدرس ایمیل</label>
-          <input id="rival-email" className="auth-input" type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
-          <label htmlFor="rival-password">رمز عبور</label>
-          <input id="rival-password" className="auth-input" type="password" dir="ltr" autoComplete={isSignup?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="حداقل ۶ کاراکتر"/>
-          {isSignup&&<p className="auth-hint">رمز عبوری انتخاب کن که بعداً هم یادت بمونه.</p>}
-          <button className="primary-button submit-button auth-submit" disabled={busy || !email.trim() || password.length<6} onClick={runAuth}>{busy?'در حال بررسی…':isSignup?'ساخت حساب کاربری':'ورود به RIVAL'} <LogIn size={17}/></button>
-          <p className="auth-switch-note">{isSignup?'با ساخت حساب، آماده ورود به رقابت می‌شی.':'هنوز حساب نداری؟ از بالای فرم «ثبت‌نام» رو انتخاب کن.'}</p>
+          <input id="rival-email" className="auth-input" type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>{setEmail(e.target.value);if(otpSent){setOtpSent(false);setOtp('')}}} placeholder="you@example.com" disabled={otpSent}/>
+          {otpSent && <>
+            <label htmlFor="rival-otp">کد ۶ رقمی</label>
+            <input id="rival-otp" className="auth-input otp-input" type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\\D/g,'').slice(0,6))} placeholder="••••••" />
+          </>}
+          {!otpSent
+            ? <button className="primary-button submit-button auth-submit" disabled={busy || !email.trim() || !email.includes('@')} onClick={sendCode}>{busy?'در حال ارسال کد…':'ارسال کد ورود به ایمیل'} <LogIn size={17}/></button>
+            : <>
+              <button className="primary-button submit-button auth-submit" disabled={busy || otp.trim().length!==6} onClick={verifyCode}>{busy?'در حال بررسی…':'تأیید کد و ورود'} <Check size={17}/></button>
+              <button className="text-link auth-resend" disabled={busy} onClick={sendCode}>ارسال دوباره کد</button>
+              <button className="text-link auth-resend" disabled={busy} onClick={()=>{setOtpSent(false);setOtp('');setMessage('')}}>تغییر ایمیل</button>
+            </>}
+          <p className="auth-switch-note">کد فقط برای ورود به حساب خودت استفاده می‌شه؛ اون رو در اختیار کسی نذار.</p>
         </article>
       </section>
       : <>
