@@ -237,3 +237,60 @@ h1 span { background:linear-gradient(90deg,#bd9aff,#6ebcf8); color:transparent; 
 .otp-input{font-size:25px;letter-spacing:13px;text-align:center;font-weight:800;min-height:58px}
 .auth-resend{margin:12px auto 0;justify-content:center;display:flex;font-size:11px}
 .auth-resend:disabled{opacity:.5}
+
+
+/* Clear invite-code field and room-created modal */
+.invite-code-input {
+  display:block;
+  width:100%;
+  min-height:56px;
+  margin-top:4px;
+  padding:12px 16px;
+  border:1.5px solid rgba(155,123,255,.55);
+  border-radius:15px;
+  background:rgba(9,9,20,.72);
+  color:var(--text);
+  font-family:inherit;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:4px;
+  text-align:center;
+  outline:none;
+  box-shadow:inset 0 1px 8px #0003,0 0 0 3px rgba(155,123,255,.07);
+  transition:border-color .2s,box-shadow .2s;
+}
+.invite-code-input::placeholder {
+  color:var(--muted);
+  font-size:12px;
+  font-weight:400;
+  letter-spacing:0;
+}
+.invite-code-input:focus {
+  border-color:#ad94ff;
+  box-shadow:0 0 0 4px rgba(155,123,255,.16),0 8px 25px #0002;
+}
+.invite-modal { position:relative; text-align:center; padding:30px 24px 23px; }
+.modal-close {
+  position:absolute; top:12px; left:14px; width:34px; height:34px;
+  border:1px solid var(--border); border-radius:11px; background:var(--surface);
+  color:var(--muted); font-size:23px; line-height:1;
+}
+.invite-success-mark {
+  width:58px; height:58px; margin:0 auto 17px; display:grid; place-items:center;
+  border-radius:19px; color:#65dfb5; background:rgba(74,211,164,.13);
+  border:1px solid rgba(74,211,164,.3); box-shadow:0 8px 30px rgba(74,211,164,.12);
+}
+.invite-modal .eyebrow { justify-content:center; margin-bottom:9px; }
+.invite-modal h2 { margin:0 0 8px; font-size:20px; }
+.invite-modal>p { margin:0 auto; max-width:290px; color:var(--muted); font-size:11px; line-height:2; }
+.invite-code-display {
+  margin:22px 0 5px; padding:19px 12px; border:1px dashed rgba(170,150,255,.65);
+  border-radius:16px; background:rgba(0,0,0,.2); color:#c6b5ff;
+  font-size:30px; font-weight:900; letter-spacing:7px; text-align:center;
+}
+.invite-modal .submit-button { min-height:48px; margin-top:15px; }
+.invite-later { margin-top:13px; padding:8px 18px; border:0; background:transparent; color:var(--muted); font:inherit; font-size:11px; }
+@media(max-width:760px) {
+  .invite-modal { padding:27px 19px 19px; }
+  .invite-code-display { font-size:26px; letter-spacing:5px; }
+}
