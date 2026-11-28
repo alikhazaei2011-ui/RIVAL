@@ -113,7 +113,26 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Swords size={19}/></span><span><b>RIVAL</b><small> BECOME BETTER.</small></span></a>{session && <button className="icon-button" onClick={() => supabase?.auth.signOut()} aria-label="خروج"><LogOut size={18}/></button>}</header>
     <main className="main-content">
-      {!session ? <section className="page-section"><div className="page-heading"><div><div className="eyebrow">TWO PLAYERS · ONE RIVALRY</div><h1>ورود به <span>RIVAL</span></h1><p>برای هر گوشی، حساب جداگانه بسازید.</p></div></div><article className="glass-panel full-panel"><label>ایمیل</label><input type="email" dir="ltr" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/><label>رمز عبور</label><input type="password" dir="ltr" value={password} onChange={e=>setPassword(e.target.value)} placeholder="حداقل ۶ کاراکتر"/><button className="primary-button submit-button" disabled={busy || !email || password.length<6} onClick={runAuth}>{busy?'لطفاً صبر کن':isSignup?'ساخت حساب':'ورود'} <LogIn size={17}/></button><button className="text-link" onClick={()=>setIsSignup(v=>!v)}>{isSignup?'قبلاً حساب داری؟ ورود':'حساب نداری؟ ثبت‌نام کن'}</button></article></section>
+      {!session ? <section className="auth-layout">
+        <div className="auth-intro">
+          <div className="auth-emblem"><Swords size={30}/></div>
+          <div className="eyebrow">TWO PLAYERS · ONE RIVALRY</div>
+          <h1>رقابتت رو <span>شروع کن.</span></h1>
+          <p>یک حساب برای تو، یک حساب برای رقیبت؛ روی دو گوشی جداگانه.</p>
+          <div className="auth-points"><span><Check size={15}/> پیشرفت مشترک</span><span><Check size={15}/> امتیازدهی زنده</span><span><Check size={15}/> رقابت دونفره</span></div>
+        </div>
+        <article className="glass-panel auth-card">
+          <div className="auth-card-heading"><span>{isSignup?'حساب جدید بساز':'خوش برگشتی'}</span><small>{isSignup?'فقط چند ثانیه تا شروع رقابت':'وارد حساب RIVAL شو'}</small></div>
+          <div className="auth-switch"><button className={!isSignup?'selected':''} onClick={()=>{setIsSignup(false);setMessage('')}}>ورود</button><button className={isSignup?'selected':''} onClick={()=>{setIsSignup(true);setMessage('')}}>ثبت‌نام</button></div>
+          <label htmlFor="rival-email">آدرس ایمیل</label>
+          <input id="rival-email" className="auth-input" type="email" dir="ltr" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
+          <label htmlFor="rival-password">رمز عبور</label>
+          <input id="rival-password" className="auth-input" type="password" dir="ltr" autoComplete={isSignup?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="حداقل ۶ کاراکتر"/>
+          {isSignup&&<p className="auth-hint">رمز عبوری انتخاب کن که بعداً هم یادت بمونه.</p>}
+          <button className="primary-button submit-button auth-submit" disabled={busy || !email.trim() || password.length<6} onClick={runAuth}>{busy?'در حال بررسی…':isSignup?'ساخت حساب کاربری':'ورود به RIVAL'} <LogIn size={17}/></button>
+          <p className="auth-switch-note">{isSignup?'با ساخت حساب، آماده ورود به رقابت می‌شی.':'هنوز حساب نداری؟ از بالای فرم «ثبت‌نام» رو انتخاب کن.'}</p>
+        </article>
+      </section>
       : <>
         <section className="welcome-row"><div><div className="eyebrow"><span className="pulse-dot"/> LIVE TWO-PLAYER CHALLENGE</div><h1>سلام، <span>بازیکن</span>.</h1><p>حساب: {session.user.email}</p></div></section>
         {!room ? <article className="glass-panel full-panel"><h3>شروع رقابت دونفره</h3><p>یک نفر رقابت را بسازد و کد را برای نفر دوم بفرستد.</p><button className="primary-button submit-button" disabled={busy} onClick={createRoom}><Plus size={17}/> ساخت رقابت و دریافت کد</button><div className="section-title"><h3>یا با کد دعوت وارد شو</h3></div><input value={code} onChange={e=>setCode(e.target.value)} placeholder="کد دعوت" dir="ltr" style={{textTransform:'uppercase'}}/><button className="primary-button submit-button" disabled={busy || code.trim().length<4} onClick={joinRoom}><Users size={17}/> پیوستن به رقابت</button></article>
