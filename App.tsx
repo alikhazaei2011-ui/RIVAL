@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
-import { Activity, Award, Bell, Check, ChevronLeft, CircleHelp, Crown, Dumbbell, ExternalLink, Flame, Home, LogIn, LogOut, Menu, Moon, Play, Plus, RefreshCw, Settings, Shield, Swords, Target, Trash2, Trophy, UserRound, Video, X, Zap, BarChart3 } from 'lucide-react'
+import { Activity, Award, Bell, Check, ChevronLeft, CircleHelp, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Moon, Play, Plus, Settings, Shield, Swords, Target, Trash2, Trophy, UserRound, Video, X, Zap, BarChart3 } from 'lucide-react'
 
 type Room = { id: string; invite_code: string; title: string }
 type Profile = { id: string; display_name: string }
@@ -77,7 +77,7 @@ export default function App() {
   const myId=session?.user?.id
   const score=(id:string)=>tasks.filter(t=>t.user_id===id&&t.completed_at&&t.completed_at.slice(0,10)===today()).reduce((s,t)=>s+t.points,0)+videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===id)).reduce((s,v)=>s+v.points,0)
   const totalScore=(id:string)=>tasks.filter(t=>t.user_id===id&&t.completed_at).reduce((s,t)=>s+t.points,0)+videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===id)).reduce((s,v)=>s+v.points,0)
-  const me=members.find(m=>m.id===myId), rival=members.find(m=>m.id!==myId)
+  const me=members.find(m=>m.id===myId)
   const rankings=useMemo(()=>members.map(m=>({...m,points:totalScore(m.id)})).sort((a,b)=>b.points-a.points),[members,tasks,videos,videoCompletions])
   const myTasks=tasks.filter(t=>t.user_id===myId),completed=myTasks.filter(t=>!!t.completed_at).length
   const todayPoints=score(myId||'')
