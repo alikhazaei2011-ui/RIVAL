@@ -23,6 +23,14 @@ jobs:
 
       - run: npm install
 
+      - name: Verify Supabase configuration
+        run: |
+          test -n "$VITE_SUPABASE_URL" && echo "Supabase URL: present" || (echo "Supabase URL: MISSING"; exit 1)
+          test -n "$VITE_SUPABASE_ANON_KEY" && echo "Supabase publishable key: present" || (echo "Supabase publishable key: MISSING"; exit 1)
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
       - name: Build app
         run: npm run build
         env:
