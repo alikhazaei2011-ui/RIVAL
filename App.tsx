@@ -1,67 +1,137 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Activity, Bell, CalendarDays, Check, ChevronLeft, Crown, Flame, Moon, Plus, ShieldCheck, Sparkles, Sun, Swords, Trophy, Users, Video, X, Trash2, CircleCheck, Target } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { supabase, isSupabaseConfigured } from './supabase'
+import { Activity, Check, LogIn, LogOut, Plus, RefreshCw, Swords, Trash2, Users } from 'lucide-react'
 
-type Theme = 'dark' | 'light'
-type Tab = 'home' | 'activities' | 'competition' | 'vito'
-type Task = { id: string; title: string; category: string; points: number; done: boolean; createdAt: string; completedAt?: string }
-type Ledger = { id: string; title: string; points: number; date: string }
-type Store = { tasks: Task[]; ledger: Ledger[]; playerName: string; rivalName: string }
-const STORAGE_KEY = 'rival-local-v1'
-const initialStore: Store = { tasks: [], ledger: [], playerName: 'بازیکن اول', rivalName: '' }
-const navItems: { id: Tab; label: string; icon: typeof Activity }[] = [
-  { id: 'home', label: 'خانه', icon: Activity }, { id: 'activities', label: 'فعالیت‌ها', icon: Flame },
-  { id: 'competition', label: 'رقابت', icon: Swords }, { id: 'vito', label: 'ویتو', icon: Video },
-]
-function jalaliDate(date = new Date()) { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(date) }
-function dayKey(date = new Date()) { return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}` }
-function App() {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('rival-theme') as Theme) || 'dark')
-  const [tab, setTab] = useState<Tab>('home')
-  const [store, setStore] = useState<Store>(() => { try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...initialStore, ...JSON.parse(raw) } : initialStore } catch { return initialStore } })
-  const [showAdd, setShowAdd] = useState(false)
-  const [title, setTitle] = useState('')
+type Room = { id: string; invite_code: string; title: string }
+type Profile = { id: string; display_name: string }
+type Task = { id: string; title: string; category: string; points: number; completed_at: string | null; user_id: string }
+const fa = (n: number) => n.toLocaleString('fa-IR')
+const today = () => new Date().toISOString().slice(0, 10)
+
+export default function App() {
+  const [session, setSession] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [isSignup, setIsSignup] = useState(false)
+  const [room, setRoom] = useState<Room | null>(null)
+  const [members, setMembers] = useState<Profile[]>([])
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [code, setCode] = useState('')
+  const [taskTitle, setTaskTitle] = useState('')
   const [category, setCategory] = useState('سلامتی')
   const [points, setPoints] = useState(10)
-  const [editingProfile, setEditingProfile] = useState(false)
-  const [playerName, setPlayerName] = useState(store.playerName)
-  const [rivalName, setRivalName] = useState(store.rivalName)
-  useEffect(() => { document.documentElement.dataset.theme = theme; localStorage.setItem('rival-theme', theme) }, [theme])
-  useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)) }, [store])
-  const totalPoints = store.ledger.reduce((sum, item) => sum + item.points, 0)
-  const monthPoints = store.ledger.filter(item => { const d = new Date(item.date); const n = new Date(); return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear() }).reduce((sum, item) => sum + item.points, 0)
-  const todayTasks = store.tasks.filter(t => t.createdAt === dayKey())
-  const todayDone = todayTasks.filter(t => t.done)
-  const todayPoints = store.ledger.filter(x => x.date === dayKey()).reduce((s, x) => s + x.points, 0)
-  const recent = useMemo(() => [...store.ledger].reverse().slice(0, 5), [store.ledger])
-  const addTask = () => { if (!title.trim()) return; setStore(s => ({ ...s, tasks: [{ id: crypto.randomUUID(), title: title.trim(), category, points, done: false, createdAt: dayKey() }, ...s.tasks] })); setTitle(''); setShowAdd(false) }
-  const toggleTask = (task: Task) => { if (task.done) return; const now = dayKey(); setStore(s => ({ ...s, tasks: s.tasks.map(t => t.id === task.id ? { ...t, done: true, completedAt: now } : t), ledger: [...s.ledger, { id: crypto.randomUUID(), title: task.title, points: task.points, date: now }] })) }
-  const deleteTask = (id: string) => setStore(s => ({ ...s, tasks: s.tasks.filter(t => t.id !== id) }))
-  const saveProfile = () => { setStore(s => ({ ...s, playerName: playerName.trim() || 'بازیکن اول', rivalName: rivalName.trim() })); setEditingProfile(false) }
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark')
-  const completed = store.tasks.filter(t => t.done).length
-  return <div className="app-shell"><div className="ambient ambient-one"/><div className="ambient ambient-two"/>
-    <header className="topbar"><a className="brand" href="#home" onClick={e => { e.preventDefault(); setTab('home') }}><span className="brand-mark"><Swords size={19}/></span><span><b>RIVAL</b><small> BECOME BETTER.</small></span></a><div className="top-actions"><span className="date-pill"><CalendarDays size={14}/>{jalaliDate()}</span><button className="icon-button" aria-label="اعلان‌ها" onClick={() => alert('فعلاً اعلان جدیدی نداری.')}><Bell size={18}/></button><button className="icon-button" onClick={toggleTheme} aria-label="تغییر پوسته">{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}</button><button className="avatar-button" onClick={() => setEditingProfile(true)} aria-label="ویرایش پروفایل">{(store.playerName || 'R').slice(0,1)}</button></div></header>
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [tab, setTab] = useState<'home'|'activities'|'competition'>('home')
+
+  useEffect(() => {
+    if (!supabase) { setLoading(false); return }
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false) })
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => { setSession(next); setRoom(null); setTasks([]) })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const loadRoom = async () => {
+    if (!supabase || !session?.user) return
+    const { data: memberships, error } = await supabase.from('rival_room_members').select('room_id').eq('user_id', session.user.id)
+    if (error) { setMessage(error.message); return }
+    if (!memberships?.length) { setRoom(null); return }
+    const { data: rooms, error: roomError } = await supabase.from('rival_rooms').select('id,invite_code,title').eq('id', memberships[0].room_id).maybeSingle()
+    if (roomError) { setMessage(roomError.message); return }
+    setRoom(rooms)
+  }
+
+  const loadShared = async (roomId: string) => {
+    if (!supabase) return
+    const { data: rows, error } = await supabase.from('rival_activities').select('id,title,category,points,completed_at,user_id').eq('room_id', roomId).order('created_at', { ascending: false })
+    if (error) setMessage(error.message); else setTasks(rows || [])
+    const { data: links } = await supabase.from('rival_room_members').select('user_id').eq('room_id', roomId)
+    if (links?.length) {
+      const { data: people } = await supabase.from('rival_profiles').select('id,display_name').in('id', links.map(x => x.user_id))
+      setMembers(people || [])
+    }
+  }
+
+  useEffect(() => { if (session?.user) loadRoom() }, [session?.user?.id])
+  useEffect(() => {
+    if (!room || !supabase) return
+    loadShared(room.id)
+    const channel = supabase.channel('rival-room-' + room.id).on('postgres_changes', { event: '*', schema: 'public', table: 'rival_activities', filter: 'room_id=eq.' + room.id }, () => loadShared(room.id)).subscribe()
+    return () => { supabase?.removeChannel(channel) }
+  }, [room?.id])
+
+  const runAuth = async () => {
+    if (!supabase) return
+    setBusy(true); setMessage('')
+    const result = isSignup
+      ? await supabase.auth.signUp({ email: email.trim(), password })
+      : await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (result.error) setMessage(result.error.message)
+    else if (isSignup && !result.data.session) setMessage('حساب ساخته شد. اگر تأیید ایمیل فعال باشد، ایمیلت را بررسی کن.')
+    setBusy(false)
+  }
+
+  const createProfile = async () => {
+    if (!supabase || !session?.user) return
+    const { error } = await supabase.from('rival_profiles').upsert({ id: session.user.id, display_name: name.trim() || 'بازیکن' })
+    if (error) setMessage(error.message); else { setMessage('نام ذخیره شد.'); await loadRoom() }
+  }
+  const createRoom = async () => {
+    if (!supabase) return
+    setBusy(true); const { data, error } = await supabase.rpc('create_rival_room', { room_title: 'رقابت دونفره' })
+    if (error) setMessage(error.message); else { await loadRoom(); setMessage('رقابت ساخته شد؛ کد دعوت را برای نفر دوم بفرست.') }
+    setBusy(false)
+  }
+  const joinRoom = async () => {
+    if (!supabase) return
+    setBusy(true); const { error } = await supabase.rpc('join_rival_room', { code: code.trim().toUpperCase() })
+    if (error) setMessage(error.message); else { setCode(''); await loadRoom(); setMessage('با موفقیت به رقابت پیوستی.') }
+    setBusy(false)
+  }
+  const addTask = async () => {
+    if (!supabase || !room || !session?.user || !taskTitle.trim()) return
+    setBusy(true)
+    const { error } = await supabase.from('rival_activities').insert({ room_id: room.id, user_id: session.user.id, title: taskTitle.trim(), category, points })
+    if (error) setMessage(error.message); else { setTaskTitle(''); await loadShared(room.id); setMessage('فعالیت برای هر دو بازیکن ثبت شد.') }
+    setBusy(false)
+  }
+  const completeTask = async (task: Task) => {
+    if (!supabase || task.user_id !== session?.user?.id || task.completed_at) return
+    const { error } = await supabase.from('rival_activities').update({ completed_at: new Date().toISOString() }).eq('id', task.id)
+    if (error) setMessage(error.message); else if (room) await loadShared(room.id)
+  }
+  const deleteTask = async (task: Task) => {
+    if (!supabase || task.user_id !== session?.user?.id) return
+    const { error } = await supabase.from('rival_activities').delete().eq('id', task.id)
+    if (error) setMessage(error.message); else if (room) await loadShared(room.id)
+  }
+
+  const score = (userId: string) => tasks.filter(t => t.user_id === userId && t.completed_at && t.completed_at.slice(0,10) === today()).reduce((s,t) => s+t.points,0)
+  const myScore = session?.user ? score(session.user.id) : 0
+  const other = members.find(m => m.id !== session?.user?.id)
+  const otherScore = other ? score(other.id) : 0
+
+  if (loading) return <div className="app-shell"><main className="main-content"><h2>RIVAL</h2><p>در حال بارگذاری…</p></main></div>
+  if (!isSupabaseConfigured || !supabase) return <div className="app-shell"><main className="main-content"><h1>اتصال آنلاین تنظیم نشده</h1><p>تنظیمات Supabase در نسخه منتشرشده پیدا نشد. Secrets گیت‌هاب و اجرای مجدد Deploy باید بررسی شود.</p></main></div>
+
+  return <div className="app-shell">
+    <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Swords size={19}/></span><span><b>RIVAL</b><small> BECOME BETTER.</small></span></a>{session && <button className="icon-button" onClick={() => supabase.auth.signOut()} aria-label="خروج"><LogOut size={18}/></button>}</header>
     <main className="main-content">
-      {tab === 'home' && <>
-        <section className="welcome-row"><div><div className="eyebrow"><span className="pulse-dot"/> ARE YOU READY TO LEVEL UP?</div><h1>هر روز، <span>قوی‌تر</span> از دیروز.</h1><p>رقابت سالم؛ پیشرفت واقعی. مسیر بهتر شدن از همین‌جا شروع می‌شود.</p></div><div className="season-chip"><Crown size={15}/> فصل اول <b>در حال اجرا</b></div></section>
-        <section className="duel-grid"><PlayerCard name={store.playerName} username="بازیکن اول" total={totalPoints} month={monthPoints} isYou/><div className="versus"><span>VS</span><i/></div><PlayerCard name={store.rivalName || 'جای خالی رقیب'} username={store.rivalName ? 'بازیکن دوم' : 'برای ثبت نام رقیب، پروفایل را تنظیم کن'} total={0} month={0} waiting={!store.rivalName}/></section>
-        <section className="summary-grid"><article className="glass-panel leader-panel"><PanelHeading icon={<Trophy size={17}/>} color="gold" title="پیشتاز رقابت" subtitle="رتبه‌بندی این ماه"/><div className="empty-state"><div className="empty-symbol"><Swords size={22}/></div><b>{store.rivalName ? 'رقابت آماده شروع است' : 'رقابت دونفره هنوز فعال نیست'}</b><span>{store.rivalName ? 'با ثبت فعالیت‌ها، امتیازها را مقایسه کنید.' : 'نام بازیکن دوم را از تنظیمات پروفایل وارد کن.'}</span></div></article>
-          <article className="glass-panel quick-panel"><PanelHeading icon={<Activity size={17}/>} color="cyan" title="فعالیت امروز" subtitle="گزارش روزانه شما"/><div className="metric-line"><span>فعالیت‌های انجام‌شده</span><b>{todayDone.length} <small>/ {todayTasks.length}</small></b></div><div className="mini-track"><span style={{width: `${todayTasks.length ? todayDone.length / todayTasks.length * 100 : 0}%`}}/></div><div className="metric-line muted"><span>امتیاز کسب‌شده امروز</span><b>{todayPoints}</b></div></article>
-          <article className="glass-panel streak-panel"><PanelHeading icon={<Flame size={17}/>} color="pink" title="تداوم پیشرفت" subtitle="مجموع فعالیت‌های کامل"/><div className="streak-number">{completed} <small>فعالیت</small></div><p className="streak-caption">هر قدم کوچک، بخشی از پیشرفت توست.</p></article></section>
-        <section className="bottom-grid"><article className="glass-panel activity-panel"><div className="section-title"><div><h3>فعالیت‌های امروز</h3><p>کارهایی که امروز می‌توانی انجام دهی</p></div><button className="text-link" onClick={() => setTab('activities')}>همه فعالیت‌ها <ChevronLeft size={15}/></button></div>{todayTasks.length ? <TaskList tasks={todayTasks.slice(0,3)} onComplete={toggleTask} onDelete={deleteTask}/> : <div className="empty-inline"><span className="empty-symbol small"><Sparkles size={17}/></span><span>هنوز فعالیتی برای امروز تعریف نشده.</span></div>}</article>
-          <article className="glass-panel recent-panel"><div className="section-title"><div><h3>آخرین تغییرات امتیاز</h3><p>تاریخچه شفاف امتیازها</p></div></div>{recent.length ? <div className="ledger-list">{recent.slice(0,3).map(item => <div className="ledger-item" key={item.id}><span className="ledger-check"><Check size={14}/></span><div><b>{item.title}</b><small>{jalaliDate(new Date(item.date.replace(/-(\d+)$/, '')))}</small></div><strong>+{item.points}</strong></div>)}</div> : <div className="empty-inline"><span className="empty-symbol small"><ShieldCheck size={17}/></span><span>هنوز امتیازی ثبت نشده است.</span></div>}</article></section>
+      {!session ? <section className="page-section"><div className="page-heading"><div><div className="eyebrow">TWO PLAYERS · ONE RIVALRY</div><h1>ورود به <span>RIVAL</span></h1><p>برای هر گوشی، حساب جداگانه بسازید.</p></div></div><article className="glass-panel full-panel"><label>ایمیل</label><input type="email" dir="ltr" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/><label>رمز عبور</label><input type="password" dir="ltr" value={password} onChange={e=>setPassword(e.target.value)} placeholder="حداقل ۶ کاراکتر"/><button className="primary-button submit-button" disabled={busy || !email || password.length<6} onClick={runAuth}>{busy?'لطفاً صبر کن':isSignup?'ساخت حساب':'ورود'} <LogIn size={17}/></button><button className="text-link" onClick={()=>setIsSignup(v=>!v)}>{isSignup?'قبلاً حساب داری؟ ورود':'حساب نداری؟ ثبت‌نام کن'}</button></article></section>
+      : <>
+        <section className="welcome-row"><div><div className="eyebrow"><span className="pulse-dot"/> LIVE TWO-PLAYER CHALLENGE</div><h1>سلام، <span>بازیکن</span>.</h1><p>حساب: {session.user.email}</p></div></section>
+        {!room ? <article className="glass-panel full-panel"><h3>شروع رقابت دونفره</h3><p>یک نفر رقابت را بسازد و کد را برای نفر دوم بفرستد.</p><button className="primary-button submit-button" disabled={busy} onClick={createRoom}><Plus size={17}/> ساخت رقابت و دریافت کد</button><div className="section-title"><h3>یا با کد دعوت وارد شو</h3></div><input value={code} onChange={e=>setCode(e.target.value)} placeholder="کد دعوت" dir="ltr" style={{textTransform:'uppercase'}}/><button className="primary-button submit-button" disabled={busy || code.trim().length<4} onClick={joinRoom}><Users size={17}/> پیوستن به رقابت</button></article>
+        : <>
+          <article className="glass-panel full-panel"><div className="section-title"><div><h3>{room.title}</h3><p>کد دعوت را فقط با رقیبت به اشتراک بگذار.</p></div><button className="text-link" onClick={()=>navigator.clipboard?.writeText(room.invite_code)}>کپی کد</button></div><div className="streak-number" dir="ltr">{room.invite_code}</div><p>{members.length}/2 بازیکن عضو هستند</p><button className="text-link" onClick={()=>loadShared(room.id)}><RefreshCw size={15}/> تازه‌سازی</button></article>
+          <div className="activity-stats"><div className="glass-panel"><span>امتیاز امروز شما</span><b>{fa(myScore)}</b></div><div className="glass-panel"><span>امتیاز رقیب</span><b>{other?fa(otherScore):'—'}</b></div></div>
+          <div className="bottom-nav" style={{position:'static',margin:'16px 0'}}>{(['home','activities','competition'] as const).map(x=><button className="nav-item" onClick={()=>setTab(x)} key={x}>{x==='home'?'خانه':x==='activities'?'فعالیت‌ها':'رقابت'}</button>)}</div>
+          {tab==='activities' || tab==='home' ? <article className="glass-panel full-panel"><div className="section-title"><div><h3>فعالیت‌های مشترک</h3><p>تغییرات روی گوشی هر دو نفر به‌روز می‌شود.</p></div></div><label>عنوان فعالیت</label><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="مثلاً ۳۰ دقیقه مطالعه"/><label>دسته‌بندی</label><select value={category} onChange={e=>setCategory(e.target.value)}><option>سلامتی</option><option>یادگیری</option><option>ورزش</option><option>ذهن و تمرکز</option><option>نظم شخصی</option><option>سایر</option></select><label>امتیاز</label><div className="points-picker"><button onClick={()=>setPoints(p=>Math.max(1,p-5))}>−</button><strong>{fa(points)}</strong><button onClick={()=>setPoints(p=>Math.min(100,p+5))}>+</button></div><button className="primary-button submit-button" disabled={busy||!taskTitle.trim()} onClick={addTask}><Plus size={17}/> افزودن فعالیت</button><div className="task-list">{tasks.map(t=><div className="task-row" key={t.id}><button className="task-check" disabled={!!t.completed_at||t.user_id!==session.user.id} onClick={()=>completeTask(t)}>{t.completed_at?<Check size={15}/>:<Activity size={16}/>}</button><div className="task-copy"><b>{t.title}</b><small>{members.find(m=>m.id===t.user_id)?.display_name||'بازیکن'} · {t.category} · {fa(t.points)} امتیاز</small></div>{t.completed_at?<span className="task-points">انجام شد</span>:null}{t.user_id===session.user.id&&<button className="delete-task" onClick={()=>deleteTask(t)}><Trash2 size={15}/></button>}</div>)}</div></article> : <article className="glass-panel full-panel"><h3>جدول امتیاز امروز</h3><div className="rank-row"><b>{members.find(m=>m.id===session.user.id)?.display_name||'شما'}</b><strong>{fa(myScore)}</strong></div><div className="rank-row"><b>{other?.display_name||'در انتظار نفر دوم'}</b><strong>{other?fa(otherScore):'—'}</strong></div></article>}
+        </>}
       </>}
-      {tab === 'activities' && <section className="page-section"><div className="page-heading"><div><div className="eyebrow"><span className="pulse-dot"/> YOUR DAILY ACTIONS</div><h1>مسیر <span>پیشرفت</span></h1><p>فعالیت تعریف کن، انجام بده و امتیاز بگیر.</p></div><button className="primary-button" onClick={() => setShowAdd(true)}><Plus size={17}/> فعالیت جدید</button></div><div className="activity-stats"><div className="glass-panel"><span>کل فعالیت‌ها</span><b>{store.tasks.length}</b></div><div className="glass-panel"><span>انجام‌شده</span><b>{completed}</b></div><div className="glass-panel"><span>امتیاز کل</span><b>{totalPoints}</b></div></div><article className="glass-panel full-panel"><div className="section-title"><div><h3>فهرست فعالیت‌ها</h3><p>فعالیت‌های ذخیره‌شده روی همین دستگاه</p></div></div>{store.tasks.length ? <TaskList tasks={store.tasks} onComplete={toggleTask} onDelete={deleteTask}/> : <div className="empty-state large-empty"><div className="empty-symbol"><Target size={23}/></div><b>هنوز فعالیتی نداری</b><span>با دکمه «فعالیت جدید» اولین هدف روزانه‌ات را بساز.</span><button className="primary-button" onClick={() => setShowAdd(true)}><Plus size={16}/> ساخت اولین فعالیت</button></div>}</article></section>}
-      {tab === 'competition' && <section className="page-section"><div className="page-heading"><div><div className="eyebrow"><span className="pulse-dot"/> MONTHLY CHALLENGE</div><h1>میدان <span>رقابت</span></h1><p>امتیازها از فعالیت‌های تکمیل‌شده محاسبه می‌شوند.</p></div><span className="season-chip"><Crown size={15}/> فصل اول</span></div><div className="glass-panel full-panel competition-board"><div className="rank-row"><span className="rank-number">۱</span><div className="rank-avatar">{store.playerName.slice(0,1)}</div><div className="rank-person"><b>{store.playerName}</b><small>بازیکن اول</small></div><strong>{monthPoints} <small>امتیاز</small></strong></div><div className="rank-row opponent"><span className="rank-number">۲</span><div className="rank-avatar blue-avatar">{store.rivalName ? store.rivalName.slice(0,1) : <Users size={20}/>}</div><div className="rank-person"><b>{store.rivalName || 'در انتظار بازیکن دوم'}</b><small>بازیکن دوم</small></div><strong>{store.rivalName ? '۰' : '—'} <small>امتیاز</small></strong></div><p className="local-warning">این رتبه‌بندی فعلاً نمایشی و محلی است؛ برای رقابت زنده بین دو گوشی باید بعداً اتصال آنلاین اضافه شود.</p></div></section>}
-      {tab === 'vito' && <section className="page-section"><div className="page-heading"><div><div className="eyebrow"><span className="pulse-dot"/> LEARN & GROW</div><h1>کتابخانه <span>ویتو</span></h1><p>فضای محتوای آموزشی و ویدیوهای رشد فردی.</p></div></div><div className="glass-panel full-panel vito-empty"><div className="empty-symbol"><Video size={23}/></div><h3>ویتو به‌زودی آماده می‌شود</h3><p>در مرحله بعد، دسته‌بندی ویدیوها، لینک یوتیوب و ذخیره محتوای موردعلاقه را اضافه می‌کنیم.</p></div></section>}
-      <footer className="footer-note"><span>RIVAL / 01</span><span>پیشرفت واقعی، امتیاز واقعی.</span><span>BUILT TO BECOME BETTER</span></footer>
+      {message && <p className="local-warning" role="status">{message}</p>}
+      <footer className="footer-note"><span>RIVAL / ONLINE</span><span>پیشرفت واقعی، امتیاز واقعی.</span></footer>
     </main>
-    <nav className="bottom-nav" aria-label="ناوبری اصلی">{navItems.map(item => { const Icon = item.icon; return <button key={item.id} className={tab === item.id ? 'nav-item active' : 'nav-item'} onClick={() => setTab(item.id)}><Icon size={19}/><span>{item.label}</span></button> })}</nav>
-    {showAdd && <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) setShowAdd(false) }}><div className="modal-card"><div className="modal-heading"><div><h2>ساخت فعالیت جدید</h2><p>برای هر فعالیت، امتیاز مشخص کن.</p></div><button className="icon-button" onClick={() => setShowAdd(false)}><X size={18}/></button></div><label>عنوان فعالیت</label><input autoFocus value={title} onChange={e => setTitle(e.target.value)} placeholder="مثلاً ۳۰ دقیقه مطالعه" maxLength={70}/><label>دسته‌بندی</label><select value={category} onChange={e => setCategory(e.target.value)}><option>سلامتی</option><option>یادگیری</option><option>ورزش</option><option>ذهن و تمرکز</option><option>نظم شخصی</option><option>سایر</option></select><label>امتیاز فعالیت</label><div className="points-picker"><button onClick={() => setPoints(p => Math.max(1,p-5))}>−</button><strong>{points}</strong><button onClick={() => setPoints(p => Math.min(100,p+5))}>+</button></div><button className="primary-button submit-button" disabled={!title.trim()} onClick={addTask}>ذخیره فعالیت <Check size={17}/></button></div></div>}
-    {editingProfile && <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) setEditingProfile(false) }}><div className="modal-card"><div className="modal-heading"><div><h2>تنظیم بازیکن‌ها</h2><p>نام دو بازیکن را روی این دستگاه ثبت کن.</p></div><button className="icon-button" onClick={() => setEditingProfile(false)}><X size={18}/></button></div><label>نام بازیکن اول</label><input value={playerName} onChange={e => setPlayerName(e.target.value)} maxLength={24}/><label>نام بازیکن دوم (اختیاری)</label><input value={rivalName} onChange={e => setRivalName(e.target.value)} placeholder="نام رقیب" maxLength={24}/><p className="local-warning">ثبت نام بازیکن دوم فقط برای نمایش محلی است و حساب جداگانه ایجاد نمی‌کند.</p><button className="primary-button submit-button" onClick={saveProfile}>ذخیره تغییرات <Check size={17}/></button></div></div>}
   </div>
 }
-function PlayerCard({name,username,total,month,isYou,waiting}: {name:string;username:string;total:number;month:number;isYou?:boolean;waiting?:boolean}) { return <article className={`player-card ${isYou ? 'player-you' : 'player-rival'}`}><div className="card-topline"><span>{isYou ? 'بازیکن اول' : 'بازیکن دوم'}</span><span className={isYou ? 'you-tag' : 'waiting-tag'}>{isYou ? 'شما' : waiting ? 'در انتظار حریف' : 'رقیب'}</span></div><div className="player-main"><div className={`player-avatar ${isYou ? 'avatar-purple' : 'avatar-blue'}`}>{isYou ? name.slice(0,1) : waiting ? <Users size={25}/> : name.slice(0,1)}<span className="avatar-glow"/></div><div className="player-info"><h2>{name}</h2><p>{username}</p><span className="level-label">سطح ۱ <i>•</i> قاب ۱</span></div></div><div className="score-row"><div><small>امتیاز کل</small><strong>{waiting ? '—' : total.toLocaleString('fa-IR')}</strong></div><div><small>امتیاز این ماه</small><strong>{waiting ? '—' : month.toLocaleString('fa-IR')}</strong></div></div><div className="progress-track"><span style={{width: `${Math.min(100,total%100)}%`}}/></div><div className="card-foot"><span>{isYou ? 'ادامه بده؛ عالی پیش می‌ری.' : waiting ? 'رقابت با دو نفر معنا پیدا می‌کند' : 'آماده رقابت!'}</span>{isYou ? <Sparkles size={16}/> : <Users size={16}/>}</div></article> }
-function PanelHeading({icon,color,title,subtitle}: {icon:ReactNode;color:string;title:string;subtitle:string}) { return <div className="panel-heading"><div><span className={`panel-icon ${color}`}>{icon}</span><div><h3>{title}</h3><p>{subtitle}</p></div></div></div> }
-function TaskList({tasks,onComplete,onDelete}: {tasks:Task[];onComplete:(task:Task)=>void;onDelete:(id:string)=>void}) { return <div className="task-list">{tasks.map(task => <div className={`task-row ${task.done ? 'task-done' : ''}`} key={task.id}><button className="task-check" disabled={task.done} onClick={() => onComplete(task)} aria-label="تکمیل فعالیت">{task.done ? <Check size={15}/> : <CircleCheck size={17}/>}</button><div className="task-copy"><b>{task.title}</b><small>{task.category} · {task.points.toLocaleString('fa-IR')} امتیاز</small></div><span className="task-points">+{task.points}</span><button className="delete-task" onClick={() => onDelete(task.id)} aria-label="حذف فعالیت"><Trash2 size={15}/></button></div>)}</div> }
-export default App
