@@ -1,253 +1,115 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
-import { Activity, Check, LogIn, LogOut, Plus, RefreshCw, Swords, Trash2, Users, PlayCircle, ExternalLink, Video, Trophy } from 'lucide-react'
+import { Activity, Award, Bell, Check, ChevronLeft, CircleHelp, Crown, Dumbbell, ExternalLink, Flame, Home, LogIn, LogOut, Menu, Moon, Play, Plus, RefreshCw, Settings, Shield, Swords, Target, Trash2, Trophy, UserRound, Video, X, Zap, BarChart3 } from 'lucide-react'
 
 type Room = { id: string; invite_code: string; title: string }
 type Profile = { id: string; display_name: string }
 type Task = { id: string; title: string; category: string; points: number; completed_at: string | null; user_id: string }
 type RivalVideo = { id: string; title: string; duration: string; description: string; youtube_url: string; points: number; user_id: string }
 type VideoCompletion = { video_id: string; user_id: string; completed_at: string }
+type Tab = 'home'|'ranking'|'activities'|'challenges'|'videos'|'profile'|'settings'
 const fa = (n: number) => n.toLocaleString('fa-IR')
-const today = () => new Date().toISOString().slice(0, 10)
-
+const today = () => new Date().toISOString().slice(0,10)
+const nav: {id:Tab;label:string;icon:any}[] = [
+  {id:'home',label:'خانه',icon:Home},{id:'ranking',label:'رتبه‌بندی',icon:BarChart3},{id:'activities',label:'فعالیت‌ها',icon:Activity},
+  {id:'challenges',label:'چالش‌ها',icon:Trophy},{id:'videos',label:'ویدئوها',icon:Play},{id:'profile',label:'پروفایل',icon:UserRound},{id:'settings',label:'تنظیمات',icon:Settings}
+]
 export default function App() {
-  const [session, setSession] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-  const [room, setRoom] = useState<Room | null>(null)
-  const [members, setMembers] = useState<Profile[]>([])
-  const [tasks, setTasks] = useState<Task[]>([])
-  const [code, setCode] = useState('')
-  const [taskTitle, setTaskTitle] = useState('')
-  const [category, setCategory] = useState('سلامتی')
-  const [points, setPoints] = useState(10)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [inviteModal, setInviteModal] = useState<Room | null>(null)
-  const [tab, setTab] = useState<'home'|'activities'|'competition'|'videos'>('home')
-  const [videos, setVideos] = useState<RivalVideo[]>([])
-  const [videoCompletions, setVideoCompletions] = useState<VideoCompletion[]>([])
-  const [videoTitle, setVideoTitle] = useState('')
-  const [videoDuration, setVideoDuration] = useState('')
-  const [videoDescription, setVideoDescription] = useState('')
-  const [videoUrl, setVideoUrl] = useState('')
-  const [videoPoints, setVideoPoints] = useState(10)
-
-  useEffect(() => {
-    if (!supabase) { setLoading(false); return }
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false) })
-    const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      setSession(next)
-      if (event === 'SIGNED_OUT') {
-        setRoom(null)
-        setMembers([])
-        setTasks([])
-        setInviteModal(null)
-      }
-    })
-    return () => data.subscription.unsubscribe()
-  }, [])
-
-  const loadRoom = async (): Promise<Room | null> => {
-    if (!supabase || !session?.user) return null
-    const { data: memberships, error } = await supabase.from('rival_room_members').select('room_id').eq('user_id', session.user.id)
-    if (error) throw error
-    if (!memberships?.length) return null
-    const { data: foundRoom, error: roomError } = await supabase.from('rival_rooms').select('id,invite_code,title').eq('id', memberships[0].room_id).maybeSingle()
-    if (roomError) throw roomError
-    setRoom(foundRoom)
-    return foundRoom
+  const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[room,setRoom]=useState<Room|null>(null)
+  const [members,setMembers]=useState<Profile[]>([]),[tasks,setTasks]=useState<Task[]>([]),[videos,setVideos]=useState<RivalVideo[]>([]),[videoCompletions,setVideoCompletions]=useState<VideoCompletion[]>([])
+  const [tab,setTab]=useState<Tab>('home'),[code,setCode]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[inviteModal,setInviteModal]=useState<Room|null>(null)
+  const [taskTitle,setTaskTitle]=useState(''),[category,setCategory]=useState('سلامتی'),[points,setPoints]=useState(100)
+  const [videoTitle,setVideoTitle]=useState(''),[videoDuration,setVideoDuration]=useState(''),[videoDescription,setVideoDescription]=useState(''),[videoUrl,setVideoUrl]=useState(''),[videoPoints,setVideoPoints]=useState(10)
+  const [dark,setDark]=useState(false),[displayName,setDisplayName]=useState('')
+  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark])
+  useEffect(()=>{
+    if(!supabase){setLoading(false);return}
+    supabase.auth.getSession().then(({data})=>{setSession(data.session);setLoading(false)})
+    const {data}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==='SIGNED_OUT'){setRoom(null);setMembers([]);setTasks([]);setVideos([]);setVideoCompletions([])}})
+    return ()=>data.subscription.unsubscribe()
+  },[])
+  const loadRoom=async():Promise<Room|null>=>{
+    if(!supabase||!session?.user)return null
+    const {data:links,error}=await supabase.from('rival_room_members').select('room_id').eq('user_id',session.user.id)
+    if(error)throw error
+    if(!links?.length){setRoom(null);return null}
+    const {data,error:e}=await supabase.from('rival_rooms').select('id,invite_code,title').eq('id',links[0].room_id).maybeSingle()
+    if(e)throw e;setRoom(data);return data
   }
-
-  const loadShared = async (roomId: string) => {
-    if (!supabase) return
-    const { data: rows, error } = await supabase.from('rival_activities').select('id,title,category,points,completed_at,user_id').eq('room_id', roomId).order('created_at', { ascending: false })
-    if (error) setMessage(error.message); else setTasks(rows || [])
-    const { data: videoRows, error: videoError } = await supabase.from('rival_videos').select('id,title,duration,description,youtube_url,points,user_id').eq('room_id', roomId).order('created_at', { ascending: false })
-    if (!videoError) setVideos(videoRows || [])
-    const { data: completionRows } = await supabase.from('rival_video_completions').select('video_id,user_id,completed_at').in('video_id', (videoRows || []).map((v:any) => v.id))
-    setVideoCompletions(completionRows || [])
-    const { data: links } = await supabase.from('rival_room_members').select('user_id').eq('room_id', roomId)
-    if (links?.length) {
-      const { data: people } = await supabase.from('rival_profiles').select('id,display_name').in('id', links.map(x => x.user_id))
-      setMembers(people || [])
-    }
+  const loadShared=async(roomId:string)=>{
+    if(!supabase)return
+    const [{data:acts,error:a},{data:vids,error:v},{data:links}]=await Promise.all([
+      supabase.from('rival_activities').select('id,title,category,points,completed_at,user_id').eq('room_id',roomId).order('created_at',{ascending:false}),
+      supabase.from('rival_videos').select('id,title,duration,description,youtube_url,points,user_id').eq('room_id',roomId).order('created_at',{ascending:false}),
+      supabase.from('rival_room_members').select('user_id').eq('room_id',roomId)
+    ])
+    if(a)setMessage(a.message);else setTasks(acts||[])
+    if(!v){setVideos(vids||[]);const ids=(vids||[]).map((x:any)=>x.id);if(ids.length){const {data}=await supabase.from('rival_video_completions').select('video_id,user_id,completed_at').in('video_id',ids);setVideoCompletions(data||[])}else setVideoCompletions([])}
+    if(links?.length){const {data}=await supabase.from('rival_profiles').select('id,display_name').in('id',links.map(x=>x.user_id));setMembers(data||[])}
   }
-
-  useEffect(() => { if (session?.user) loadRoom() }, [session?.user?.id])
-  useEffect(() => {
-    if (!room || !supabase) return
+  useEffect(()=>{if(session?.user){setDisplayName(session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'بازیکن');loadRoom()}},[session?.user?.id])
+  useEffect(()=>{
+    if(!room||!supabase)return
     loadShared(room.id)
-    const channel = supabase.channel('rival-room-' + room.id).on('postgres_changes', { event: '*', schema: 'public', table: 'rival_activities', filter: 'room_id=eq.' + room.id }, () => loadShared(room.id)).on('postgres_changes', { event: '*', schema: 'public', table: 'rival_videos', filter: 'room_id=eq.' + room.id }, () => loadShared(room.id)).on('postgres_changes', { event: '*', schema: 'public', table: 'rival_video_completions' }, () => loadShared(room.id)).subscribe()
-    return () => { supabase?.removeChannel(channel) }
-  }, [room?.id])
-
-  const signInWithGoogle = async () => {
-    if (!supabase) return
-    setBusy(true); setMessage('')
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin + window.location.pathname },
-    })
-    if (error) { setMessage(error.message); setBusy(false) }
+    const ch=supabase.channel('rival-live-'+room.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'rival_activities',filter:'room_id=eq.'+room.id},()=>loadShared(room.id))
+      .on('postgres_changes',{event:'*',schema:'public',table:'rival_videos',filter:'room_id=eq.'+room.id},()=>loadShared(room.id))
+      .on('postgres_changes',{event:'*',schema:'public',table:'rival_video_completions'},()=>loadShared(room.id)).subscribe()
+    return ()=>{supabase?.removeChannel(ch)}
+  },[room?.id])
+  const signIn=async()=>{if(!supabase)return;setBusy(true);const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error){setMessage(error.message);setBusy(false)}}
+  const createRoom=async()=>{
+    if(!supabase||busy)return;setBusy(true);setMessage('')
+    try{const {data,error}=await supabase.rpc('create_rival_room',{room_title:'رقابت دونفره'});if(error)throw error
+      const val=Array.isArray(data)?data[0]:data;let created:Room|null=null
+      if(val&&typeof val==='object'&&val.id&&val.invite_code){created={id:val.id,invite_code:val.invite_code,title:val.title||'رقابت دونفره'};setRoom(created)}
+      else{created=await loadRoom();const id=typeof val==='string'?val:val?.room_id||val?.id;if(!created&&id){const {data:found,error:e}=await supabase.from('rival_rooms').select('id,invite_code,title').eq('id',id).maybeSingle();if(e)throw e;if(found){created=found;setRoom(found)}}}
+      if(!created)throw new Error('ساخت رقابت ناموفق بود.');setInviteModal(created)
+    }catch(e:any){setMessage(e.message||'خطا در ساخت رقابت')}finally{setBusy(false)}
   }
-
-  const createRoom = async () => {
-    if (!supabase || busy) return
-    setBusy(true)
-    setMessage('در حال ساخت رقابت…')
-    try {
-      const { data, error } = await supabase.rpc('create_rival_room', { room_title: 'رقابت دونفره' })
-      if (error) throw error
-
-      // The updated RPC returns the complete room payload, including invite_code.
-      const returned = Array.isArray(data) ? data[0] : data
-      let created: Room | null = null
-
-      if (returned && typeof returned === 'object' && returned.id && returned.invite_code) {
-        created = { id: returned.id, invite_code: returned.invite_code, title: returned.title || 'رقابت دونفره' }
-        setRoom(created)
-      } else {
-        // Backward compatibility with the earlier UUID-returning SQL function.
-        created = await loadRoom()
-        const roomId = typeof returned === 'string' ? returned : returned?.room_id || returned?.id
-        if (!created && roomId) {
-          const { data: found, error: fetchError } = await supabase
-            .from('rival_rooms')
-            .select('id,invite_code,title')
-            .eq('id', roomId)
-            .maybeSingle()
-          if (fetchError) throw fetchError
-          if (found) { created = found; setRoom(found) }
-        }
-      }
-
-      if (!created) throw new Error('تابع ساخت رقابت پاسخ معتبر نداد. فایل supabase-schema.sql را در SQL Editor اجرا کن.')
-      setMessage('')
-      setInviteModal(created)
-    } catch (error: any) {
-      setMessage('ساخت رقابت ناموفق بود: ' + (error?.message || 'خطای نامشخص'))
-    } finally {
-      setBusy(false)
-    }
-  }
-  const joinRoom = async () => {
-    if (!supabase) return
-    setBusy(true); const { error } = await supabase.rpc('join_rival_room', { code: code.trim().toUpperCase() })
-    if (error) setMessage(error.message); else { setCode(''); await loadRoom(); setMessage('با موفقیت به رقابت پیوستی.') }
-    setBusy(false)
-  }
-  const addTask = async () => {
-    if (!supabase || !room || !session?.user || !taskTitle.trim()) return
-    setBusy(true)
-    const { error } = await supabase.from('rival_activities').insert({ room_id: room.id, user_id: session.user.id, title: taskTitle.trim(), category, points })
-    if (error) setMessage(error.message); else { setTaskTitle(''); await loadShared(room.id); setMessage('فعالیت برای هر دو بازیکن ثبت شد.') }
-    setBusy(false)
-  }
-  const addVideo = async () => {
-    if (!supabase || !room || !session?.user || !videoTitle.trim() || !videoDuration.trim() || !videoUrl.trim()) return
-    if (!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(videoUrl.trim())) { setMessage('لینک باید مربوط به یوتیوب باشد.'); return }
-    setBusy(true)
-    const { error } = await supabase.from('rival_videos').insert({ room_id: room.id, user_id: session.user.id, title: videoTitle.trim(), duration: videoDuration.trim(), description: videoDescription.trim(), youtube_url: videoUrl.trim(), points: videoPoints })
-    if (error) setMessage(error.message); else { setVideoTitle(''); setVideoDuration(''); setVideoDescription(''); setVideoUrl(''); setVideoPoints(10); await loadShared(room.id); setMessage('ویدیو اضافه شد.') }
-    setBusy(false)
-  }
-  const toggleVideoComplete = async (video: RivalVideo) => {
-    if (!supabase || !session?.user || !room) return
-    const existing = videoCompletions.find(c => c.video_id === video.id && c.user_id === session.user.id)
-    setBusy(true)
-    const result = existing
-      ? await supabase.from('rival_video_completions').delete().eq('video_id', video.id).eq('user_id', session.user.id)
-      : await supabase.from('rival_video_completions').insert({ video_id: video.id, user_id: session.user.id })
-    if (result.error) setMessage(result.error.message); else await loadShared(room.id)
-    setBusy(false)
-  }
-  const deleteVideo = async (video: RivalVideo) => {
-    if (!supabase || video.user_id !== session?.user?.id || !room) return
-    const { error } = await supabase.from('rival_videos').delete().eq('id', video.id)
-    if (error) setMessage(error.message); else await loadShared(room.id)
-  }
-
-  const completeTask = async (task: Task) => {
-    if (!supabase || task.user_id !== session?.user?.id || task.completed_at) return
-    const { error } = await supabase.from('rival_activities').update({ completed_at: new Date().toISOString() }).eq('id', task.id)
-    if (error) setMessage(error.message); else if (room) await loadShared(room.id)
-  }
-  const deleteTask = async (task: Task) => {
-    if (!supabase || task.user_id !== session?.user?.id) return
-    const { error } = await supabase.from('rival_activities').delete().eq('id', task.id)
-    if (error) setMessage(error.message); else if (room) await loadShared(room.id)
-  }
-
-  const score = (userId: string) => tasks.filter(t => t.user_id === userId && t.completed_at && t.completed_at.slice(0,10) === today()).reduce((s,t) => s+t.points,0)
-  const videoScore = (userId: string) => videos.filter(v => videoCompletions.some(c => c.video_id === v.id && c.user_id === userId)).reduce((sum, v) => sum + v.points, 0)
-  const myScore = session?.user ? score(session.user.id) + videoScore(session.user.id) : 0
-  const other = members.find(m => m.id !== session?.user?.id)
-  const otherScore = other ? score(other.id) + videoScore(other.id) : 0
-  const myVideoScore = session?.user ? videoScore(session.user.id) : 0
-
-  if (loading) return <div className="app-shell"><main className="main-content"><h2>RIVAL</h2><p>در حال بارگذاری…</p></main></div>
-  if (!isSupabaseConfigured || !supabase) return <div className="app-shell"><main className="main-content"><h1>اتصال آنلاین تنظیم نشده</h1><p>تنظیمات Supabase در نسخه منتشرشده پیدا نشد. Secrets گیت‌هاب و اجرای مجدد Deploy باید بررسی شود.</p></main></div>
-
+  const joinRoom=async()=>{if(!supabase)return;setBusy(true);const {error}=await supabase.rpc('join_rival_room',{code:code.trim().toUpperCase()});if(error)setMessage(error.message);else{setCode('');const r=await loadRoom();if(r)await loadShared(r.id);setMessage('به رقابت پیوستی.')}setBusy(false)}
+  const addTask=async()=>{if(!supabase||!room||!session?.user||!taskTitle.trim())return;setBusy(true);const {error}=await supabase.from('rival_activities').insert({room_id:room.id,user_id:session.user.id,title:taskTitle.trim(),category,points});if(error)setMessage(error.message);else{setTaskTitle('');await loadShared(room.id);setMessage('فعالیت ثبت شد.')}setBusy(false)}
+  const completeTask=async(t:Task)=>{if(!supabase||t.user_id!==session?.user?.id||t.completed_at)return;const {error}=await supabase.from('rival_activities').update({completed_at:new Date().toISOString()}).eq('id',t.id);if(error)setMessage(error.message);else if(room)loadShared(room.id)}
+  const deleteTask=async(t:Task)=>{if(!supabase||t.user_id!==session?.user?.id)return;const {error}=await supabase.from('rival_activities').delete().eq('id',t.id);if(error)setMessage(error.message);else if(room)loadShared(room.id)}
+  const addVideo=async()=>{if(!supabase||!room||!session?.user||!videoTitle.trim()||!videoDuration.trim()||!videoUrl.trim())return;if(!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(videoUrl.trim())){setMessage('لینک باید مربوط به یوتیوب باشد.');return}setBusy(true);const {error}=await supabase.from('rival_videos').insert({room_id:room.id,user_id:session.user.id,title:videoTitle.trim(),duration:videoDuration.trim(),description:videoDescription.trim(),youtube_url:videoUrl.trim(),points:videoPoints});if(error)setMessage(error.message);else{setVideoTitle('');setVideoDuration('');setVideoDescription('');setVideoUrl('');await loadShared(room.id);setMessage('ویدئو اضافه شد.')}setBusy(false)}
+  const toggleVideo=async(v:RivalVideo)=>{if(!supabase||!session?.user||!room)return;const done=videoCompletions.some(c=>c.video_id===v.id&&c.user_id===session.user.id);setBusy(true);const result=done?await supabase.from('rival_video_completions').delete().eq('video_id',v.id).eq('user_id',session.user.id):await supabase.from('rival_video_completions').insert({video_id:v.id,user_id:session.user.id});if(result.error)setMessage(result.error.message);else await loadShared(room.id);setBusy(false)}
+  const deleteVideo=async(v:RivalVideo)=>{if(!supabase||v.user_id!==session?.user?.id||!room)return;const {error}=await supabase.from('rival_videos').delete().eq('id',v.id);if(error)setMessage(error.message);else loadShared(room.id)}
+  const myId=session?.user?.id
+  const score=(id:string)=>tasks.filter(t=>t.user_id===id&&t.completed_at&&t.completed_at.slice(0,10)===today()).reduce((s,t)=>s+t.points,0)+videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===id)).reduce((s,v)=>s+v.points,0)
+  const totalScore=(id:string)=>tasks.filter(t=>t.user_id===id&&t.completed_at).reduce((s,t)=>s+t.points,0)+videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===id)).reduce((s,v)=>s+v.points,0)
+  const me=members.find(m=>m.id===myId), rival=members.find(m=>m.id!==myId)
+  const rankings=useMemo(()=>members.map(m=>({...m,points:totalScore(m.id)})).sort((a,b)=>b.points-a.points),[members,tasks,videos,videoCompletions])
+  const myTasks=tasks.filter(t=>t.user_id===myId),completed=myTasks.filter(t=>!!t.completed_at).length
+  const todayPoints=score(myId||'')
+  const completedVideos=videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===myId)).length
+  const greeting= new Date().getHours()<12?'صبح بخیر':new Date().getHours()<18?'روز بخیر':'شب بخیر'
+  if(loading)return <div className="loading-screen"><div className="brand-logo">R</div><b>RIVAL</b><span>در حال آماده‌سازی فضای رقابت…</span></div>
+  if(!isSupabaseConfigured||!supabase)return <div className="app-shell"><main className="content"><h1>اتصال برنامه تنظیم نشده</h1><p>تنظیمات Supabase در نسخه منتشرشده باید بررسی شود.</p></main></div>
+  if(!session)return <div className="auth-page"><div className="auth-brand"><div className="brand-logo">R</div><span>RIVAL</span></div><div className="auth-hero"><span className="kicker">YOUR PERSONAL DUEL</span><h1>هر روز،<br/><em>یک قدم جلوتر.</em></h1><p>با یک رقیب همراه شو، هدف بساز و پیشرفتت رو به امتیاز تبدیل کن.</p><div className="auth-benefits"><span><Shield/> ورود امن با گوگل</span><span><Swords/> رقابت دونفره</span><span><Trophy/> رتبه‌بندی زنده</span></div></div><div className="auth-box"><h2>شروع رقابت</h2><p>برای ورود و ساخت پروفایل، حساب گوگل خودت رو متصل کن.</p><button className="btn btn-dark btn-wide" disabled={busy} onClick={signIn}><LogIn size={18}/> {busy?'در حال انتقال…':'ادامه با Google'}</button></div><small className="auth-foot">RIVAL · BECOME BETTER</small></div>
   return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Swords size={19}/></span><span><b>RIVAL</b><small> BECOME BETTER.</small></span></a>{session && <button className="icon-button" onClick={() => supabase?.auth.signOut()} aria-label="خروج"><LogOut size={18}/></button>}</header>
-    <main className="main-content">
-      {!session ? <section className="auth-layout">
-        <div className="auth-intro">
-          <div className="auth-emblem"><Swords size={30}/></div>
-          <div className="eyebrow">TWO PLAYERS · ONE RIVALRY</div>
-          <h1>رقابتت رو <span>شروع کن.</span></h1>
-          <p>با حساب گوگل خودت وارد شو و رقابت دونفره‌ات رو شروع کن.</p>
-          <div className="auth-points"><span><Check size={15}/> ورود امن با Google</span><span><Check size={15}/> پیشرفت مشترک</span><span><Check size={15}/> رقابت دونفره</span></div>
-        </div>
-        <article className="glass-panel auth-card">
-          <div className="auth-card-heading"><span>ورود یا ساخت حساب</span><small>حساب گوگل خودت رو انتخاب کن</small></div>
-          <button className="primary-button submit-button auth-submit" disabled={busy} onClick={signInWithGoogle}>
-            {busy?'در حال انتقال به گوگل…':'ادامه با Google'} <LogIn size={17}/>
-          </button>
-          <p className="auth-switch-note">با انتخاب حساب گوگل، بدون ساخت رمز جداگانه وارد RIVAL می‌شی.</p>
-        </article>
-      </section>
+    <header className="topbar"><button className="brand" onClick={()=>setTab('home')}><span className="brand-logo">R</span><span><b>RIVAL</b><small>BECOME BETTER</small></span></button><div className="topbar-actions"><span className="online-pill"><i/> رقابت آنلاین</span><button className="round-btn" onClick={()=>setTab('settings')} aria-label="تنظیمات"><Settings size={19}/></button><button className="avatar-mini" onClick={()=>setTab('profile')}>{(me?.display_name||displayName).slice(0,1).toUpperCase()}</button></div></header>
+    <div className="app-layout"><aside className="sidebar"><div className="side-label">منوی اصلی</div>{nav.map(n=><button key={n.id} className={'side-link '+(tab===n.id?'selected':'')} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span>{tab===n.id&&<i/>}</button>)}<div className="sidebar-bottom"><div className="sidebar-promo"><div className="promo-icon"><Flame/></div><b>هر روز بهتر شو</b><p>رقابت‌های کوچک، تغییرهای بزرگ می‌سازند.</p></div><button className="side-link" onClick={()=>supabase.auth.signOut()}><LogOut size={18}/><span>خروج از حساب</span></button></div></aside>
+    <main className="content">
+      {!room?<section className="setup-wrap"><div className="page-kicker">WELCOME TO RIVAL</div><h1>رقابتت رو <em>بساز.</em></h1><p>یک اتاق خصوصی بساز و کد دعوت رو برای رقیبت بفرست؛ یا با کد اون وارد شو.</p><div className="setup-grid"><article className="surface setup-card"><div className="setup-icon"><Swords/></div><h2>ساخت رقابت جدید</h2><p>یک فضای اختصاصی برای رقابت دونفره‌تون ایجاد کن.</p><button className="btn btn-dark btn-wide" disabled={busy} onClick={createRoom}><Plus size={18}/> ساخت رقابت</button></article><article className="surface setup-card"><div className="setup-icon pale"><UsersIcon/></div><h2>پیوستن به رقابت</h2><p>کد دعوتی که دوستت فرستاده وارد کن.</p><input className="field code-field" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="کد دعوت" dir="ltr"/><button className="btn btn-outline btn-wide" disabled={busy||code.trim().length<4} onClick={joinRoom}>ورود به رقابت <ChevronLeft size={17}/></button></article></div></section>
       : <>
-        <section className="welcome-row"><div><div className="eyebrow"><span className="pulse-dot"/> LIVE TWO-PLAYER CHALLENGE</div><h1>سلام، <span>بازیکن</span>.</h1><p>حساب: {session.user.email}</p></div></section>
-        {!room ? <article className="glass-panel full-panel" style={{padding:24,borderRadius:24,background:'linear-gradient(145deg,rgba(124,92,255,.13),rgba(22,25,40,.72))'}}>
-          <div style={{textAlign:'center',padding:'12px 4px 22px'}}>
-            <div style={{width:64,height:64,borderRadius:20,margin:'0 auto 16px',display:'grid',placeItems:'center',background:'rgba(139,112,255,.18)',border:'1px solid rgba(164,143,255,.3)'}}><Swords size={29}/></div>
-            <div className="eyebrow">YOUR NEXT CHALLENGE</div><h2 style={{margin:'10px 0'}}>رقابت دونفره‌ات رو بساز</h2>
-            <p style={{maxWidth:330,margin:'0 auto',lineHeight:1.9,opacity:.75}}>یک رقابت اختصاصی بساز، کدش رو برای دوستت بفرست و پیشرفت‌هاتون رو کنار هم ببینید.</p>
-          </div>
-          <button className="primary-button submit-button" disabled={busy} onClick={createRoom}><Plus size={17}/> {busy?'در حال ساخت رقابت…':'ساخت رقابت و دریافت کد دعوت'}</button>
-          <div style={{display:'flex',alignItems:'center',gap:12,margin:'22px 0',opacity:.55}}><span style={{height:1,background:'currentColor',flex:1}}/><small>یا با کد دوستت وارد شو</small><span style={{height:1,background:'currentColor',flex:1}}/></div>
-          <input className="invite-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="کد دعوت را اینجا وارد کن" dir="ltr" autoComplete="off"/>
-          <button className="primary-button submit-button" disabled={busy || code.trim().length<4} onClick={joinRoom}><Users size={17}/> پیوستن به رقابت</button>
-        </article>
-        : <>
-          <article className="glass-panel full-panel" style={{padding:22,borderRadius:24,background:'linear-gradient(135deg,rgba(124,92,255,.2),rgba(20,24,38,.78))'}}>
-            <div className="eyebrow">PRIVATE MATCH · TWO PLAYERS</div>
-            <div className="section-title"><div><h3>{room.title}</h3><p>کد اختصاصی رقابتت؛ برای دوستت بفرست.</p></div><button className="text-link" onClick={()=>{navigator.clipboard?.writeText(room.invite_code);setMessage('کد دعوت کپی شد.')}}>کپی کد</button></div>
-            <div className="streak-number" dir="ltr" style={{textAlign:'center',fontSize:32,letterSpacing:5,padding:'18px 12px',margin:'14px 0',borderRadius:16,background:'rgba(0,0,0,.2)',border:'1px dashed rgba(170,150,255,.45)'}}>{room.invite_code}</div>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}><p style={{margin:0}}>{members.length}/2 بازیکن عضو هستند</p><button className="text-link" onClick={()=>loadShared(room.id)}><RefreshCw size={15}/> تازه‌سازی</button></div>
-          </article>
-          <div className="activity-stats"><div className="glass-panel"><span>امتیاز امروز شما</span><b>{fa(myScore)}</b></div><div className="glass-panel"><span>امتیاز رقیب</span><b>{other?fa(otherScore):'—'}</b></div></div>
-          <div className="bottom-nav" style={{position:'static',margin:'16px 0'}}>{(['home','activities','videos','competition'] as const).map(x=><button className={'nav-item'+(tab===x?' active':'')} onClick={()=>setTab(x)} key={x}>{x==='home'?'خانه':x==='activities'?'فعالیت‌ها':x==='videos'?'ویدئوها':'رقابت'}</button>)}</div>
-          {tab==='videos' ? <article className="glass-panel full-panel"><div className="section-title"><div><h3>ویدئوهای رقابت</h3><p>ویدیوها رو اضافه کن و با تماشاشون امتیاز بگیر.</p></div><Video size={20}/></div><div className="video-form"><label>عنوان ویدیو</label><input value={videoTitle} onChange={e=>setVideoTitle(e.target.value)} placeholder="عنوان ویدیو را وارد کن"/><div className="video-form-grid"><div><label>مدت زمان</label><input value={videoDuration} onChange={e=>setVideoDuration(e.target.value)} placeholder="مثلاً ۱۲:۳۰"/></div><div><label>امتیاز ویدیو</label><div className="points-picker"><button onClick={()=>setVideoPoints(p=>Math.max(0,p-5))}>−</button><strong>{fa(videoPoints)}</strong><button onClick={()=>setVideoPoints(p=>Math.min(1000,p+5))}>+</button></div></div></div><label>توضیح کوتاه (اختیاری)</label><input value={videoDescription} onChange={e=>setVideoDescription(e.target.value)} placeholder="این ویدیو درباره چیست؟"/><label>لینک یوتیوب</label><input value={videoUrl} onChange={e=>setVideoUrl(e.target.value)} placeholder="https://youtube.com/..." dir="ltr"/><button className="primary-button submit-button" disabled={busy||!videoTitle.trim()||!videoDuration.trim()||!videoUrl.trim()} onClick={addVideo}><Plus size={17}/> افزودن ویدیو</button></div><div className="video-list">{videos.length===0?<div className="vito-empty"><PlayCircle size={34}/><h3>هنوز ویدیویی اضافه نشده</h3><p>عنوان، زمان، امتیاز و لینک یوتیوب ویدیو را وارد کن.</p></div>:videos.map(video=>{const done=videoCompletions.some(c=>c.video_id===video.id&&c.user_id===session.user.id);return <div className="video-card" key={video.id}><div className="video-card-top"><div className="video-play-icon"><PlayCircle size={22}/></div><div className="video-card-copy"><b>{video.title}</b><small>{video.duration} · {fa(video.points)} امتیاز</small></div><a className="video-open" href={video.youtube_url} target="_blank" rel="noreferrer" aria-label="تماشا در یوتیوب"><ExternalLink size={17}/></a></div>{video.description&&<p>{video.description}</p>}<div className="video-card-bottom"><label className="video-done-check"><input type="checkbox" checked={done} onChange={()=>toggleVideoComplete(video)} disabled={busy}/><span>تماشا کردم</span></label>{done?<strong className="video-earned"><Trophy size={14}/> +{fa(video.points)}</strong>:<span className="video-points">{fa(video.points)} امتیاز</span>}{video.user_id===session.user.id&&<button className="delete-task" onClick={()=>deleteVideo(video)}><Trash2 size={15}/></button>}</div></div>})}</div><div className="video-total"><span>امتیاز گرفته‌شده از ویدیوها</span><b>{fa(myVideoScore)}</b></div></article> : tab==='activities' || tab==='home' ? <article className="glass-panel full-panel"><div className="section-title"><div><h3>فعالیت‌های مشترک</h3><p>تغییرات روی گوشی هر دو نفر به‌روز می‌شود.</p></div></div><label>عنوان فعالیت</label><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="مثلاً ۳۰ دقیقه مطالعه"/><label>دسته‌بندی</label><select value={category} onChange={e=>setCategory(e.target.value)}><option>سلامتی</option><option>یادگیری</option><option>ورزش</option><option>ذهن و تمرکز</option><option>نظم شخصی</option><option>سایر</option></select><label>امتیاز</label><div className="points-picker"><button onClick={()=>setPoints(p=>Math.max(1,p-5))}>−</button><strong>{fa(points)}</strong><button onClick={()=>setPoints(p=>Math.min(100,p+5))}>+</button></div><button className="primary-button submit-button" disabled={busy||!taskTitle.trim()} onClick={addTask}><Plus size={17}/> افزودن فعالیت</button><div className="task-list">{tasks.length===0 ? <div style={{textAlign:'center',padding:'30px 16px',marginTop:16,borderRadius:18,border:'1px dashed rgba(160,150,190,.28)',background:'rgba(255,255,255,.025)'}}><div style={{fontSize:30,marginBottom:10}}>⚡</div><b>هنوز پیشرفتی ثبت نشده</b><p style={{margin:'8px auto 0',maxWidth:260,fontSize:13,lineHeight:1.8,opacity:.65}}>اولین فعالیت رو اضافه کن تا مسیر رقابتتون شروع بشه. هر امتیاز، یک قدم جلوتره.</p></div>:tasks.map(t=><div className="task-row" key={t.id}><button className="task-check" disabled={!!t.completed_at||t.user_id!==session.user.id} onClick={()=>completeTask(t)}>{t.completed_at?<Check size={15}/>:<Activity size={16}/>}</button><div className="task-copy"><b>{t.title}</b><small>{members.find(m=>m.id===t.user_id)?.display_name||'بازیکن'} · {t.category} · {fa(t.points)} امتیاز</small></div>{t.completed_at?<span className="task-points">انجام شد</span>:null}{t.user_id===session.user.id&&<button className="delete-task" onClick={()=>deleteTask(t)}><Trash2 size={15}/></button>}</div>)}</div></article> : <article className="glass-panel full-panel"><h3>جدول امتیاز امروز</h3><div className="rank-row"><b>{members.find(m=>m.id===session.user.id)?.display_name||'شما'}</b><strong>{fa(myScore)}</strong></div><div className="rank-row"><b>{other?.display_name||'در انتظار نفر دوم'}</b><strong>{other?fa(otherScore):'—'}</strong></div></article>}
+        <div className="page-head"><div><div className="page-kicker">{tab==='home'?'YOUR DAILY OVERVIEW':nav.find(n=>n.id===tab)?.label.toUpperCase()}</div><h1>{tab==='home'?<>{greeting}، <em>{me?.display_name||displayName}</em></>:nav.find(n=>n.id===tab)?.label}</h1><p>{tab==='home'?'آماده‌ای امروز از دیروزت بهتر باشی؟':tab==='ranking'?'جایگاه بازیکن‌ها بر اساس مجموع امتیازها':'پیشرفتت رو دنبال کن و قدم بعدی رو بردار.'}</p></div><div className="date-chip">{new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long'})}</div></div>
+        {tab==='home'&&<>
+          <section className="hero-banner"><div className="hero-copy"><span className="hero-tag"><Zap size={13}/> MAKE EVERY DAY COUNT</span><h2>بزرگ‌ترین رقابت،<br/>با <em>خودته.</em></h2><p>امروز یک کار کوچک انجام بده؛ امتیازش رو ثبت کن و ادامه بده.</p><button className="btn btn-gold" onClick={()=>setTab('activities')}>ثبت فعالیت جدید <ChevronLeft size={17}/></button></div><div className="hero-art"><div className="hero-ring ring-one"/><div className="hero-ring ring-two"/><div className="hero-trophy"><Trophy size={78}/></div><span className="floating-score">+{fa(todayPoints)} XP</span></div></section>
+          <div className="stats-grid"><div className="stat-card"><span className="stat-icon gold-bg"><Trophy/></span><small>امتیاز امروز شما</small><strong>{fa(todayPoints)}</strong><span className="stat-foot">امتیاز کسب‌شده</span></div><div className="stat-card"><span className="stat-icon dark-bg"><Activity/></span><small>فعالیت‌های تکمیل‌شده</small><strong>{fa(completed)}</strong><span className="stat-foot">از فعالیت‌های ثبت‌شده</span></div><div className="stat-card"><span className="stat-icon peach-bg"><Flame/></span><small>ویدئوهای تماشا شده</small><strong>{fa(completedVideos)}</strong><span className="stat-foot">از کتابخانه رقابت</span></div></div>
+          <div className="home-columns"><section className="surface section-card"><div className="section-head"><div><h3>جدول رقابت</h3><p>مجموع امتیازهای دو بازیکن</p></div><button className="link-btn" onClick={()=>setTab('ranking')}>مشاهده جدول <ChevronLeft size={15}/></button></div><div className="ranking-table"><div className="table-head"><span>رتبه</span><span>بازیکن</span><span>امتیاز</span></div>{rankings.length?rankings.map((p,i)=><div className={'table-row '+(p.id===myId?'is-me':'')} key={p.id}><b className="rank-number">{i+1===1?'۱':fa(i+1)}</b><span className="rank-person"><i>{p.display_name.slice(0,1)}</i>{p.display_name}{p.id===myId&&<small>شما</small>}</span><strong>{fa(p.points)}</strong></div>):<div className="empty-note">هنوز بازیکنی وارد نشده است.</div>}</div><div className="room-code"><span>کد دعوت رقابت</span><b dir="ltr">{room.invite_code}</b><button onClick={()=>{navigator.clipboard?.writeText(room.invite_code);setMessage('کد دعوت کپی شد.')}}>کپی کد</button></div></section>
+          <section className="surface section-card"><div className="section-head"><div><h3>آخرین فعالیت‌ها</h3><p>آخرین قدم‌های ثبت‌شده</p></div><button className="link-btn" onClick={()=>setTab('activities')}>همه فعالیت‌ها <ChevronLeft size={15}/></button></div><div className="recent-list">{tasks.slice(0,4).length?tasks.slice(0,4).map(t=><div className="recent-item" key={t.id}><span className="recent-icon"><Activity size={17}/></span><div><b>{t.title}</b><small>{members.find(m=>m.id===t.user_id)?.display_name||'بازیکن'} · {t.category}</small></div><strong>{t.completed_at?'+':''}{fa(t.points)}</strong></div>):<div className="empty-note">هنوز فعالیتی ثبت نشده. اولین قدم رو بردار!</div>}</div></section></div>
         </>}
+        {tab==='ranking'&&<section className="surface section-card"><div className="section-head"><div><h3>جدول رتبه‌بندی</h3><p>رتبه‌ها بر اساس مجموع امتیازهای کسب‌شده</p></div><Crown className="gold-text"/></div><div className="ranking-table ranking-full"><div className="table-head"><span>رتبه</span><span>نام بازیکن</span><span>امتیاز کل</span></div>{rankings.map((p,i)=><div className={'table-row '+(p.id===myId?'is-me':'')} key={p.id}><b className="rank-number">{fa(i+1)}</b><span className="rank-person"><i>{p.display_name.slice(0,1)}</i>{p.display_name}{p.id===myId&&<small>شما</small>}</span><strong>{fa(p.points)}</strong></div>)}</div>{rankings.length<2&&<p className="helper-text">با دعوت نفر دوم، جدول رقابت کامل می‌شه.</p>}</section>}
+        {tab==='activities'&&<div className="content-columns"><section className="surface section-card"><div className="section-head"><div><h3>افزودن فعالیت</h3><p>برای هر فعالیت امتیاز تعیین کن.</p></div><span className="section-icon"><Plus/></span></div><label className="field-label">عنوان فعالیت</label><input className="field" value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="مثلاً ۳۰ دقیقه مطالعه"/><label className="field-label">دسته‌بندی</label><select className="field" value={category} onChange={e=>setCategory(e.target.value)}><option>سلامتی</option><option>یادگیری</option><option>ورزش</option><option>ذهن و تمرکز</option><option>نظم شخصی</option><option>سایر</option></select><label className="field-label">امتیاز فعالیت</label><div className="points-control"><button onClick={()=>setPoints(p=>Math.max(5,p-5))}>−</button><b>{fa(points)} <small>امتیاز</small></b><button onClick={()=>setPoints(p=>Math.min(500,p+5))}>+</button></div><button className="btn btn-dark btn-wide" disabled={busy||!taskTitle.trim()} onClick={addTask}><Plus size={17}/> ثبت فعالیت</button></section><section className="surface section-card"><div className="section-head"><div><h3>فعالیت‌های رقابت</h3><p>هر بازیکن فعالیت‌های خودش رو تکمیل می‌کنه.</p></div><span className="count-pill">{fa(tasks.length)} مورد</span></div><div className="task-list">{tasks.length?tasks.map(t=><div className="task-item" key={t.id}><button className={'task-toggle '+(t.completed_at?'done':'')} disabled={!!t.completed_at||t.user_id!==myId} onClick={()=>completeTask(t)}>{t.completed_at?<Check size={16}/>:<span/>}</button><div className="task-detail"><b>{t.title}</b><small>{members.find(m=>m.id===t.user_id)?.display_name||'بازیکن'} · {t.category}</small></div><strong className="task-score">{t.completed_at?'+':''}{fa(t.points)}</strong>{t.user_id===myId&&<button className="delete-btn" onClick={()=>deleteTask(t)}><Trash2 size={15}/></button>}</div>):<div className="empty-state"><Activity/><b>هنوز فعالیتی وجود نداره</b><p>اولین فعالیت رو از فرم کناری اضافه کن.</p></div>}</div></section></div>}
+        {tab==='challenges'&&<><div className="challenge-intro surface"><div><span className="page-kicker">WEEKLY MISSIONS</span><h2>چالش‌های این رقابت</h2><p>هدف‌های کوچک انتخاب کن و با استمرار به جایزه برس.</p></div><Trophy size={46}/></div><div className="challenge-grid"><article className="surface challenge-card"><span className="challenge-symbol"><Flame/></span><span className="challenge-reward">+۵۰۰ امتیاز</span><h3>شروع قدرتمند</h3><p>این هفته ۵ فعالیت رو تکمیل کن.</p><div className="progress-meta"><span>پیشرفت شما</span><b>{fa(Math.min(completed,5))} از ۵</b></div><div className="progress-bar"><i style={{width:Math.min(completed/5*100,100)+'%'}}/></div><small>{completed>=5?'چالش تکمیل شد!':'با ثبت فعالیت‌ها پیشرفت می‌کنی.'}</small></article><article className="surface challenge-card"><span className="challenge-symbol"><Play/></span><span className="challenge-reward">+۳۰۰ امتیاز</span><h3>یادگیری پیوسته</h3><p>۳ ویدئو از کتابخانه رقابت تماشا کن.</p><div className="progress-meta"><span>پیشرفت شما</span><b>{fa(Math.min(completedVideos,3))} از ۳</b></div><div className="progress-bar"><i style={{width:Math.min(completedVideos/3*100,100)+'%'}}/></div><small>{completedVideos>=3?'چالش تکمیل شد!':'ویدئوها رو تماشا و ثبت کن.'}</small></article><article className="surface challenge-card"><span className="challenge-symbol"><Target/></span><span className="challenge-reward">+۲۰۰ امتیاز</span><h3>قدم اول امروز</h3><p>حداقل یک فعالیت در امروز تکمیل کن.</p><div className="progress-meta"><span>وضعیت امروز</span><b>{fa(tasks.filter(t=>t.user_id===myId&&t.completed_at?.slice(0,10)===today()).length?1:0)} از ۱</b></div><div className="progress-bar"><i style={{width:tasks.some(t=>t.user_id===myId&&t.completed_at?.slice(0,10)===today())?'100%':'0%'}}/></div><small>هر روز فرصت تازه‌ای برای شروعه.</small></article></div></>}
+        {tab==='videos'&&<div className="content-columns"><section className="surface section-card"><div className="section-head"><div><h3>افزودن ویدئو</h3><p>ویدئوهای آموزشی یا انگیزشی رقابتتون رو اضافه کن.</p></div><Video/></div><label className="field-label">عنوان ویدئو</label><input className="field" value={videoTitle} onChange={e=>setVideoTitle(e.target.value)} placeholder="عنوان ویدئو"/><div className="two-fields"><div><label className="field-label">مدت زمان</label><input className="field" value={videoDuration} onChange={e=>setVideoDuration(e.target.value)} placeholder="۱۲:۳۰"/></div><div><label className="field-label">امتیاز</label><input className="field" type="number" min="0" max="1000" value={videoPoints} onChange={e=>setVideoPoints(Math.max(0,Math.min(1000,Number(e.target.value))))}/></div></div><label className="field-label">توضیح کوتاه (اختیاری)</label><input className="field" value={videoDescription} onChange={e=>setVideoDescription(e.target.value)} placeholder="توضیح ویدئو"/><label className="field-label">لینک یوتیوب</label><input className="field" value={videoUrl} onChange={e=>setVideoUrl(e.target.value)} placeholder="https://youtube.com/..." dir="ltr"/><button className="btn btn-dark btn-wide" disabled={busy||!videoTitle.trim()||!videoDuration.trim()||!videoUrl.trim()} onClick={addVideo}><Plus size={17}/> افزودن به کتابخانه</button></section><section className="surface section-card"><div className="section-head"><div><h3>کتابخانه ویدئوها</h3><p>تماشای هر نفر جداگانه ثبت می‌شه.</p></div><span className="count-pill">{fa(videos.length)} ویدئو</span></div><div className="video-list">{videos.length?videos.map(v=>{const done=videoCompletions.some(c=>c.video_id===v.id&&c.user_id===myId);return <div className="video-item" key={v.id}><a className="video-play" href={v.youtube_url} target="_blank" rel="noreferrer"><Play size={19}/></a><div className="video-info"><b>{v.title}</b><small>{v.duration} · {fa(v.points)} امتیاز</small>{v.description&&<p>{v.description}</p>}</div><div className="video-actions"><button className={'watch-btn '+(done?'watched':'')} disabled={busy} onClick={()=>toggleVideo(v)}>{done?<Check size={15}/>:<Play size={15}/>} {done?'تماشا شد':'دیدم'}</button>{v.user_id===myId&&<button className="delete-btn" onClick={()=>deleteVideo(v)}><Trash2 size={15}/></button>}<a className="external-link" href={v.youtube_url} target="_blank" rel="noreferrer"><ExternalLink size={15}/></a></div></div>}) : <div className="empty-state"><Video/><b>کتابخانه خالیه</b><p>اولین ویدئو رو اضافه کن.</p></div>}</div></section></div>}
+        {tab==='profile'&&<div className="profile-layout"><section className="surface profile-card"><div className="profile-avatar">{(me?.display_name||displayName).slice(0,1).toUpperCase()}</div><h2>{me?.display_name||displayName}</h2><p>{session.user.email}</p><span className="member-chip">عضو رقابت RIVAL</span><div className="profile-divider"/><div className="profile-metrics"><div><b>{fa(totalScore(myId||''))}</b><small>امتیاز کل</small></div><div><b>{fa(myTasks.length)}</b><small>فعالیت ثبت‌شده</small></div><div><b>{fa(completedVideos)}</b><small>ویدئو تماشا شده</small></div></div></section><section className="surface section-card"><div className="section-head"><div><h3>آمار عملکرد</h3><p>خلاصه مسیر پیشرفت شما</p></div><Award/></div><div className="profile-stat-row"><span>رتبه فعلی</span><b>{rankings.findIndex(p=>p.id===myId)+1>0?fa(rankings.findIndex(p=>p.id===myId)+1):'—'}</b></div><div className="profile-stat-row"><span>فعالیت‌های تکمیل‌شده</span><b>{fa(completed)}</b></div><div className="profile-stat-row"><span>امتیاز ویدئوها</span><b>{fa(videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===myId)).reduce((s,v)=>s+v.points,0))}</b></div><div className="profile-stat-row"><span>مجموع امتیاز</span><b>{fa(totalScore(myId||''))}</b></div></section></div>}
+        {tab==='settings'&&<section className="surface section-card settings-card"><div className="section-head"><div><h3>تنظیمات برنامه</h3><p>RIVAL رو مطابق سلیقه‌ات تنظیم کن.</p></div><Settings/></div><div className="setting-row"><span className="setting-icon"><Moon/></span><div><b>حالت تیره</b><small>تغییر ظاهر روشن و تیره برنامه</small></div><button className={'switch '+(dark?'on':'')} onClick={()=>setDark(!dark)}><i/></button></div><div className="setting-row"><span className="setting-icon"><Bell/></span><div><b>اعلان‌ها</b><small>مدیریت یادآوری‌ها و اطلاع‌رسانی‌ها</small></div><span className="setting-soon">به‌زودی</span></div><div className="setting-row"><span className="setting-icon"><Shield/></span><div><b>حریم خصوصی</b><small>اطلاعات رقابت فقط برای اعضای اتاق قابل مشاهده است.</small></div><Check className="gold-text"/></div><div className="setting-row"><span className="setting-icon"><CircleHelp/></span><div><b>راهنما و پشتیبانی</b><small>برای راهنمایی بیشتر با ما در ارتباط باش.</small></div><ChevronLeft/></div><button className="btn btn-danger btn-wide" onClick={()=>supabase.auth.signOut()}><LogOut size={17}/> خروج از حساب</button></section>}
       </>}
-      {message && <p className="local-warning" role="status">{message}</p>}
-
-      {inviteModal && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-        <section className="modal-card invite-modal">
-          <button className="modal-close" aria-label="بستن" onClick={()=>setInviteModal(null)}>×</button>
-          <div className="invite-success-mark"><Check size={27}/></div>
-          <div className="eyebrow">RIVAL · PRIVATE MATCH</div>
-          <h2 id="invite-title">رقابتت ساخته شد!</h2>
-          <p>این کد رو برای دوستت بفرست تا وارد رقابتتون بشه.</p>
-          <div className="invite-code-display" dir="ltr">{inviteModal.invite_code}</div>
-          <button className="primary-button submit-button" onClick={()=>{navigator.clipboard?.writeText(inviteModal.invite_code);setMessage('کد دعوت کپی شد.');setInviteModal(null)}}>کپی کد دعوت</button>
-          <button className="invite-later" onClick={()=>setInviteModal(null)}>بعداً</button>
-        </section>
-      </div>}
-
-      <footer className="footer-note"><span>RIVAL / ONLINE</span><span>پیشرفت واقعی، امتیاز واقعی.</span></footer>
-    </main>
+      {message&&<div className="toast" role="status">{message}<button onClick={()=>setMessage('')}><X size={15}/></button></div>}
+    </main></div>
+    <nav className="mobile-nav">{nav.map(n=><button key={n.id} className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><n.icon size={19}/><span>{n.label}</span></button>)}</nav>
+    {inviteModal&&<div className="modal-backdrop"><div className="modal-card"><button className="modal-x" onClick={()=>setInviteModal(null)}><X/></button><div className="modal-check"><Check/></div><span className="page-kicker">PRIVATE MATCH CREATED</span><h2>رقابتت ساخته شد!</h2><p>کد زیر رو برای دوستت بفرست.</p><div className="invite-code" dir="ltr">{inviteModal.invite_code}</div><button className="btn btn-dark btn-wide" onClick={()=>{navigator.clipboard?.writeText(inviteModal.invite_code);setMessage('کد دعوت کپی شد.');setInviteModal(null)}}>کپی کد دعوت</button><button className="modal-later" onClick={()=>setInviteModal(null)}>بعداً</button></div></div>}
   </div>
 }
+function UsersIcon(){return <UserRound/>}
