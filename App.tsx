@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
 import { Activity, Check, LogIn, LogOut, Plus, RefreshCw, Swords, Trash2, Users } from 'lucide-react'
 
@@ -13,7 +13,6 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [name, setName] = useState('')
   const [isSignup, setIsSignup] = useState(false)
   const [room, setRoom] = useState<Room | null>(null)
   const [members, setMembers] = useState<Profile[]>([])
@@ -73,14 +72,9 @@ export default function App() {
     setBusy(false)
   }
 
-  const createProfile = async () => {
-    if (!supabase || !session?.user) return
-    const { error } = await supabase.from('rival_profiles').upsert({ id: session.user.id, display_name: name.trim() || 'بازیکن' })
-    if (error) setMessage(error.message); else { setMessage('نام ذخیره شد.'); await loadRoom() }
-  }
   const createRoom = async () => {
     if (!supabase) return
-    setBusy(true); const { data, error } = await supabase.rpc('create_rival_room', { room_title: 'رقابت دونفره' })
+    setBusy(true); const { error } = await supabase.rpc('create_rival_room', { room_title: 'رقابت دونفره' })
     if (error) setMessage(error.message); else { await loadRoom(); setMessage('رقابت ساخته شد؛ کد دعوت را برای نفر دوم بفرست.') }
     setBusy(false)
   }
@@ -117,7 +111,7 @@ export default function App() {
   if (!isSupabaseConfigured || !supabase) return <div className="app-shell"><main className="main-content"><h1>اتصال آنلاین تنظیم نشده</h1><p>تنظیمات Supabase در نسخه منتشرشده پیدا نشد. Secrets گیت‌هاب و اجرای مجدد Deploy باید بررسی شود.</p></main></div>
 
   return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Swords size={19}/></span><span><b>RIVAL</b><small> BECOME BETTER.</small></span></a>{session && <button className="icon-button" onClick={() => supabase.auth.signOut()} aria-label="خروج"><LogOut size={18}/></button>}</header>
+    <header className="topbar"><a className="brand" href="#home"><span className="brand-mark"><Swords size={19}/></span><span><b>RIVAL</b><small> BECOME BETTER.</small></span></a>{session && <button className="icon-button" onClick={() => supabase?.auth.signOut()} aria-label="خروج"><LogOut size={18}/></button>}</header>
     <main className="main-content">
       {!session ? <section className="page-section"><div className="page-heading"><div><div className="eyebrow">TWO PLAYERS · ONE RIVALRY</div><h1>ورود به <span>RIVAL</span></h1><p>برای هر گوشی، حساب جداگانه بسازید.</p></div></div><article className="glass-panel full-panel"><label>ایمیل</label><input type="email" dir="ltr" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com"/><label>رمز عبور</label><input type="password" dir="ltr" value={password} onChange={e=>setPassword(e.target.value)} placeholder="حداقل ۶ کاراکتر"/><button className="primary-button submit-button" disabled={busy || !email || password.length<6} onClick={runAuth}>{busy?'لطفاً صبر کن':isSignup?'ساخت حساب':'ورود'} <LogIn size={17}/></button><button className="text-link" onClick={()=>setIsSignup(v=>!v)}>{isSignup?'قبلاً حساب داری؟ ورود':'حساب نداری؟ ثبت‌نام کن'}</button></article></section>
       : <>
