@@ -77,35 +77,30 @@ export default function App() {
       const { data, error } = await supabase.rpc('create_rival_room', { room_title: 'رقابت دونفره' })
       if (error) throw error
 
-      // First try the membership created by the database function.
-      let created = await loadRoom()
+      // The updated RPC returns the complete room payload, including invite_code.
+      const returned = Array.isArray(data) ? data[0] : data
+      let created: Room | null = null
 
-      // Some SQL function versions return the room itself (or its id) instead
-      // of making it immediately visible through the membership query.
-      if (!created && data) {
-        const returned = Array.isArray(data) ? data[0] : data
-        const roomId = typeof returned === 'string'
-          ? returned
-          : returned?.room_id || returned?.id
-        if (roomId) {
+      if (returned && typeof returned === 'object' && returned.id && returned.invite_code) {
+        created = { id: returned.id, invite_code: returned.invite_code, title: returned.title || 'رقابت دونفره' }
+        setRoom(created)
+      } else {
+        // Backward compatibility with the earlier UUID-returning SQL function.
+        created = await loadRoom()
+        const roomId = typeof returned === 'string' ? returned : returned?.room_id || returned?.id
+        if (!created && roomId) {
           const { data: found, error: fetchError } = await supabase
             .from('rival_rooms')
             .select('id,invite_code,title')
             .eq('id', roomId)
             .maybeSingle()
           if (fetchError) throw fetchError
-          if (found) { setRoom(found); created = found }
-        }
-        if (!created && returned?.invite_code) {
-          setRoom({ id: returned.id || returned.room_id || '', invite_code: returned.invite_code, title: returned.title || 'رقابت دونفره' })
-          created = { id: returned.id || returned.room_id || '', invite_code: returned.invite_code, title: returned.title || 'رقابت دونفره' }
+          if (found) { created = found; setRoom(found) }
         }
       }
 
-      if (!created) {
-        throw new Error('درخواست به سرور رسید، اما رقابت در حساب شما پیدا نشد. احتمالاً تابع create_rival_room عضویت شما را ثبت نمی‌کند یا دسترسی دیتابیس محدود است.')
-      }
-      setMessage('رقابت ساخته شد! کد دعوت شما در کارت بالا نمایش داده شده است.')
+      if (!created) throw new Error('تابع ساخت رقابت پاسخ معتبر نداد. فایل supabase-schema.sql را در SQL Editor اجرا کن.')
+      setMessage('رقابت ساخته شد! کد دعوت: ' + created.invite_code)
     } catch (error: any) {
       setMessage('ساخت رقابت ناموفق بود: ' + (error?.message || 'خطای نامشخص'))
     } finally {
