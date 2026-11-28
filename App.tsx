@@ -20,6 +20,7 @@ export default function App() {
   const [points, setPoints] = useState(10)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [inviteModal, setInviteModal] = useState<Room | null>(null)
   const [tab, setTab] = useState<'home'|'activities'|'competition'>('home')
 
   useEffect(() => {
@@ -100,7 +101,8 @@ export default function App() {
       }
 
       if (!created) throw new Error('تابع ساخت رقابت پاسخ معتبر نداد. فایل supabase-schema.sql را در SQL Editor اجرا کن.')
-      setMessage('رقابت ساخته شد! کد دعوت: ' + created.invite_code)
+      setMessage('')
+      setInviteModal(created)
     } catch (error: any) {
       setMessage('ساخت رقابت ناموفق بود: ' + (error?.message || 'خطای نامشخص'))
     } finally {
@@ -168,7 +170,7 @@ export default function App() {
           </div>
           <button className="primary-button submit-button" disabled={busy} onClick={createRoom}><Plus size={17}/> {busy?'در حال ساخت رقابت…':'ساخت رقابت و دریافت کد دعوت'}</button>
           <div style={{display:'flex',alignItems:'center',gap:12,margin:'22px 0',opacity:.55}}><span style={{height:1,background:'currentColor',flex:1}}/><small>یا با کد دوستت وارد شو</small><span style={{height:1,background:'currentColor',flex:1}}/></div>
-          <input value={code} onChange={e=>setCode(e.target.value)} placeholder="کد دعوت دوستت" dir="ltr" style={{textTransform:'uppercase',textAlign:'center',letterSpacing:3,borderRadius:14}}/>
+          <input className="invite-code-input" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} placeholder="کد دعوت را اینجا وارد کن" dir="ltr" autoComplete="off"/>
           <button className="primary-button submit-button" disabled={busy || code.trim().length<4} onClick={joinRoom}><Users size={17}/> پیوستن به رقابت</button>
         </article>
         : <>
@@ -184,6 +186,20 @@ export default function App() {
         </>}
       </>}
       {message && <p className="local-warning" role="status">{message}</p>}
+
+      {inviteModal && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+        <section className="modal-card invite-modal">
+          <button className="modal-close" aria-label="بستن" onClick={()=>setInviteModal(null)}>×</button>
+          <div className="invite-success-mark"><Check size={27}/></div>
+          <div className="eyebrow">RIVAL · PRIVATE MATCH</div>
+          <h2 id="invite-title">رقابتت ساخته شد!</h2>
+          <p>این کد رو برای دوستت بفرست تا وارد رقابتتون بشه.</p>
+          <div className="invite-code-display" dir="ltr">{inviteModal.invite_code}</div>
+          <button className="primary-button submit-button" onClick={()=>{navigator.clipboard?.writeText(inviteModal.invite_code);setMessage('کد دعوت کپی شد.');setInviteModal(null)}}>کپی کد دعوت</button>
+          <button className="invite-later" onClick={()=>setInviteModal(null)}>بعداً</button>
+        </section>
+      </div>}
+
       <footer className="footer-note"><span>RIVAL / ONLINE</span><span>پیشرفت واقعی، امتیاز واقعی.</span></footer>
     </main>
   </div>
