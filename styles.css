@@ -233,3 +233,7 @@ h1 span { background:linear-gradient(90deg,#bd9aff,#6ebcf8); color:transparent; 
 .auth-submit{height:48px;border-radius:13px;font-size:12px;margin-top:23px}
 .auth-switch-note{text-align:center;margin-top:14px}
 @media(max-width:760px){.auth-layout{min-height:auto;grid-template-columns:1fr;gap:22px;padding:18px 0 35px}.auth-intro{text-align:center;padding:8px 8px 0}.auth-emblem{margin:0 auto 17px;width:55px;height:55px}.auth-intro .eyebrow{justify-content:center}.auth-intro h1{font-size:32px}.auth-intro>p{font-size:12px;margin:auto}.auth-points{justify-content:center;margin-top:17px}.auth-points span{font-size:9px;padding:7px 9px}.auth-card{max-width:460px;width:100%;margin:0 auto}}
+
+.otp-input{font-size:25px;letter-spacing:13px;text-align:center;font-weight:800;min-height:58px}
+.auth-resend{margin:12px auto 0;justify-content:center;display:flex;font-size:11px}
+.auth-resend:disabled{opacity:.5}
