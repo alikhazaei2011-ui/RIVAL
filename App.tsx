@@ -26,7 +26,15 @@ export default function App() {
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false) })
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => { setSession(next); setRoom(null); setTasks([]) })
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      setSession(next)
+      if (event === 'SIGNED_OUT') {
+        setRoom(null)
+        setMembers([])
+        setTasks([])
+        setInviteModal(null)
+      }
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
