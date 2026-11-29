@@ -33,9 +33,13 @@ export default function App() {
     if(!supabase||!session?.user)return null
     const {data:links,error}=await supabase.from('rival_room_members').select('room_id').eq('user_id',session.user.id)
     if(error)throw error
-    if(!links?.length){setRoom(null);return null}
-    const {data,error:e}=await supabase.from('rival_rooms').select('id,invite_code,title').eq('id',links[0].room_id).maybeSingle()
-    if(e)throw e;setRoom(data);return data
+    const roomIds=[...new Set((links||[]).map((link:any)=>link.room_id).filter(Boolean))]
+    if(!roomIds.length){setRoom(null);return null}
+    const {data,error:e}=await supabase.from('rival_rooms').select('id,invite_code,title,created_at').in('id',roomIds).order('created_at',{ascending:false}).limit(1).maybeSingle()
+    if(e)throw e
+    const restored=data?{id:data.id,invite_code:data.invite_code,title:data.title}:null
+    setRoom(restored)
+    return restored
   }
   const loadShared=async(roomId:string)=>{
     if(!supabase)return
