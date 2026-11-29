@@ -19,3 +19,8 @@
 .avatar-mini{cursor:pointer;font-size:15px;box-shadow:0 3px 12px #b58b3b20;transition:transform .2s ease,box-shadow .2s ease}
 .avatar-mini:hover{transform:translateY(-2px);box-shadow:0 6px 16px #b58b3b35}
 @media(max-width:650px){.mobile-nav{padding-left:5px;padding-right:5px;gap:3px}.mobile-nav button{max-width:none;min-width:0;flex:1}.mobile-nav button span{font-size:9px}.mobile-nav button svg{width:20px;height:20px}}
+
+/* RIVAL shield identity */
+.brand-logo{width:42px;height:42px;display:block;flex:none;background:none;border-radius:0;box-shadow:none;color:inherit;padding:0}
+.auth-brand .brand-logo{width:54px;height:54px}
+.loading-screen .brand-logo{width:54px;height:54px}
