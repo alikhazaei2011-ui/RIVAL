@@ -9,7 +9,7 @@ create table if not exists public.rival_score_ledger (
   points integer not null,
   reason text not null,
   created_at timestamptz not null default now(),
-  unique (source_type, source_id)
+  unique (source_type, source_id, user_id)
 );
 
 create index if not exists rival_score_ledger_room_user_created_idx
@@ -28,7 +28,7 @@ begin
   if old.completed_at is null and new.completed_at is not null then
     insert into public.rival_score_ledger(room_id,user_id,source_type,source_id,points,reason,created_at)
     values(new.room_id,new.user_id,'activity',new.id,new.points,'تکمیل فعالیت: '||new.title,new.completed_at)
-    on conflict (source_type,source_id) do nothing;
+    on conflict (source_type,source_id,user_id) do nothing;
   end if;
   return new;
 end;
