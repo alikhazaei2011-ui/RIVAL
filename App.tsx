@@ -31,13 +31,25 @@ export default function App() {
   },[])
   const loadRoom=async():Promise<Room|null>=>{
     if(!supabase||!session?.user)return null
-    const {data:links,error}=await supabase.from('rival_room_members').select('room_id').eq('user_id',session.user.id)
-    if(error)throw error
-    const roomIds=[...new Set((links||[]).map((link:any)=>link.room_id).filter(Boolean))]
-    if(!roomIds.length){setRoom(null);return null}
-    const {data,error:e}=await supabase.from('rival_rooms').select('id,invite_code,title,created_at').in('id',roomIds).order('created_at',{ascending:false}).limit(1).maybeSingle()
-    if(e)throw e
-    const restored=data?{id:data.id,invite_code:data.invite_code,title:data.title}:null
+    // Membership is the source of truth: select the most recently joined room,
+    // then fetch that exact room. Do not guess from a list of historical rooms.
+    const {data:membershipRows,error:membershipError}=await supabase
+      .from('rival_room_members')
+      .select('room_id,joined_at')
+      .eq('user_id',session.user.id)
+      .order('joined_at',{ascending:false})
+      .limit(1)
+    if(membershipError)throw membershipError
+    const latestRoomId=membershipRows?.[0]?.room_id
+    if(!latestRoomId){setRoom(null);return null}
+    const {data,error:roomError}=await supabase
+      .from('rival_rooms')
+      .select('id,invite_code,title')
+      .eq('id',latestRoomId)
+      .maybeSingle()
+    if(roomError)throw roomError
+    if(!data)throw new Error('عضویت رقابت پیدا شد، اما اطلاعات اتاق قابل خواندن نیست. دسترسی جدول rival_rooms را بررسی کنید.')
+    const restored:Room={id:data.id,invite_code:data.invite_code,title:data.title}
     setRoom(restored)
     return restored
   }
