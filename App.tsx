@@ -15,7 +15,7 @@ const nav: {id:Tab;label:string;icon:any}[] = [
   {id:'home',label:'خانه',icon:Home},{id:'activities',label:'فعالیت‌ها',icon:ClipboardCheck},{id:'ranking',label:'رقابت',icon:Medal},{id:'videos',label:'ویتو',icon:Clapperboard}
 ]
 export default function App() {
-  const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[room,setRoom]=useState<Room|null>(null)
+  const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[roomLoading,setRoomLoading]=useState(false),[room,setRoom]=useState<Room|null>(null)
   const [members,setMembers]=useState<Profile[]>([]),[tasks,setTasks]=useState<Task[]>([]),[videos,setVideos]=useState<RivalVideo[]>([]),[videoCompletions,setVideoCompletions]=useState<VideoCompletion[]>([]),[ledger,setLedger]=useState<ScoreEntry[]>([])
   const [tab,setTab]=useState<Tab>('home'),[code,setCode]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[inviteModal,setInviteModal]=useState<Room|null>(null)
   const [taskTitle,setTaskTitle]=useState(''),[category,setCategory]=useState('سلامتی'),[points,setPoints]=useState(100)
@@ -50,7 +50,7 @@ export default function App() {
     if(!v){setVideos(vids||[]);const ids=(vids||[]).map((x:any)=>x.id);if(ids.length){const {data}=await supabase.from('rival_video_completions').select('video_id,user_id,completed_at').in('video_id',ids);setVideoCompletions(data||[])}else setVideoCompletions([])}
     if(links?.length){const {data}=await supabase.from('rival_profiles').select('id,display_name,username,bio,avatar_url').in('id',links.map(x=>x.user_id));setMembers(data||[])}
   }
-  useEffect(()=>{if(session?.user){setDisplayName(session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'بازیکن');loadRoom()}},[session?.user?.id])
+  useEffect(()=>{\n    if(!session?.user)return\n    let active=true\n    setRoomLoading(true)\n    setDisplayName(session.user.user_metadata?.full_name||session.user.email?.split('@')[0]||'بازیکن')\n    ;(async()=>{try{await loadRoom()}catch(e:any){if(active)setMessage(e?.message||'بازیابی رقابت انجام نشد. دوباره صفحه را باز کن.')}finally{if(active)setRoomLoading(false)}})()\n    return ()=>{active=false}\n  },[session?.user?.id])
   useEffect(()=>{
     if(!room||!supabase)return
     loadShared(room.id)
@@ -92,7 +92,7 @@ export default function App() {
   if(loading)return <div className="loading-screen"><div className="brand-logo">R</div><b>RIVAL</b><span>در حال آماده‌سازی فضای رقابت…</span></div>
   if(!isSupabaseConfigured||!supabase)return <div className="app-shell"><main className="content"><h1>اتصال برنامه تنظیم نشده</h1><p>تنظیمات Supabase در نسخه منتشرشده باید بررسی شود.</p></main></div>
   if(!session)return <div className="auth-page"><div className="auth-brand"><div className="brand-logo">R</div><span>RIVAL</span></div><div className="auth-hero"><span className="kicker">YOUR PERSONAL DUEL</span><h1>هر روز،<br/><em>یک قدم جلوتر.</em></h1><p>با یک رقیب همراه شو، هدف بساز و پیشرفتت رو به امتیاز تبدیل کن.</p><div className="auth-benefits"><span><Shield/> ورود امن با گوگل</span><span><Swords/> رقابت دونفره</span><span><Trophy/> رتبه‌بندی زنده</span></div></div><div className="auth-box"><h2>شروع رقابت</h2><p>برای ورود و ساخت پروفایل، حساب گوگل خودت رو متصل کن.</p><button className="btn btn-dark btn-wide" disabled={busy} onClick={signIn}><LogIn size={18}/> {busy?'در حال انتقال…':'ادامه با Google'}</button></div><small className="auth-foot">RIVAL · BECOME BETTER</small></div>
-  return <div className="app-shell">
+  if(roomLoading)return <div className="loading-screen"><div className="brand-logo">R</div><b>RIVAL</b><span>در حال بازیابی رقابت قبلی…</span></div>\n  return <div className="app-shell">
     <header className="topbar"><button className="brand" onClick={()=>setTab('home')}><span className="brand-logo">R</span><span><b>RIVAL</b><small>BECOME BETTER</small></span></button><div className="topbar-actions"><span className="online-pill"><i/> رقابت آنلاین</span><button className="round-btn" onClick={()=>setTab('settings')} aria-label="تنظیمات"><Settings size={19}/></button><button className="avatar-mini" onClick={()=>setTab('profile')}>{(me?.display_name||displayName).slice(0,1).toUpperCase()}</button></div></header>
     <div className="app-layout"><aside className="sidebar"><div className="side-label">منوی اصلی</div>{nav.map(n=><button key={n.id} className={'side-link '+(tab===n.id?'selected':'')} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span>{tab===n.id&&<i/>}</button>)}<div className="sidebar-bottom"><div className="sidebar-promo"><div className="promo-icon"><Flame/></div><b>هر روز بهتر شو</b><p>رقابت‌های کوچک، تغییرهای بزرگ می‌سازند.</p></div><button className="side-link" onClick={()=>supabase?.auth.signOut()}><LogOut size={18}/><span>خروج از حساب</span></button></div></aside>
     <main className="content">
