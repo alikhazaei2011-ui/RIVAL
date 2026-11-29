@@ -1,0 +1,19 @@
+{
+  "name": "RIVAL — Become Better",
+  "short_name": "RIVAL",
+  "description": "رقابت دونفره برای رشد شخصی",
+  "start_url": "/RIVAL/",
+  "scope": "/RIVAL/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4efe6",
+  "theme_color": "#0b0b14",
+  "icons": [
+    {
+      "src": "/RIVAL/rival-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
