@@ -107,7 +107,7 @@ export default function App() {
   const me=members.find(m=>m.id===myId)
   useEffect(()=>{if(me){setEditName(me.display_name||'');setEditUsername(me.username||'');setEditBio(me.bio||'');setEditAvatar(me.avatar_url||'')}},[me?.id,me?.display_name,me?.username,me?.bio,me?.avatar_url])
   const saveProfile=async()=>{if(!supabase||!session?.user)return;setBusy(true);const {error}=await supabase.from('rival_profiles').upsert({id:session.user.id,display_name:editName.trim()||displayName,username:editUsername.trim(),bio:editBio.trim(),avatar_url:editAvatar.trim()},{onConflict:'id'});if(error)setMessage(error.message);else{setMessage('پروفایل ذخیره شد.');if(room)await loadShared(room.id)}setBusy(false)}
-  const rankings=useMemo(()=>members.map(m=>({...m,points:totalScore(m.id)})).sort((a,b)=>b.points-a.points),[members,tasks,videos,videoCompletions])
+  const rankings=useMemo(()=>members.map(m=>({...m,points:totalScore(m.id)})).sort((a,b)=>b.points-a.points),[members,ledger])
   const myTasks=tasks.filter(t=>t.user_id===myId),completed=myTasks.filter(t=>!!t.completed_at).length
   const todayPoints=score(myId||'')
   const completedVideos=videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===myId)).length
