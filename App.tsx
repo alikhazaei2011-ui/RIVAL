@@ -7,15 +7,16 @@ type Profile = { id: string; display_name: string; username?: string | null; bio
 type Task = { id: string; title: string; category: string; points: number; completed_at: string | null; user_id: string }
 type RivalVideo = { id: string; title: string; duration: string; description: string; youtube_url: string; points: number; user_id: string }
 type VideoCompletion = { video_id: string; user_id: string; completed_at: string }
+type ScoreEntry = { id: string; user_id: string; points: number; created_at: string; reason: string }
 type Tab = 'home'|'activities'|'ranking'|'videos'|'profile'|'settings'
 const fa = (n: number) => n.toLocaleString('fa-IR')
-const today = () => new Date().toISOString().slice(0,10)
+const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const nav: {id:Tab;label:string;icon:any}[] = [
   {id:'home',label:'خانه',icon:Home},{id:'activities',label:'فعالیت‌ها',icon:ClipboardCheck},{id:'ranking',label:'رقابت',icon:Medal},{id:'videos',label:'ویتو',icon:Clapperboard}
 ]
 export default function App() {
   const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[room,setRoom]=useState<Room|null>(null)
-  const [members,setMembers]=useState<Profile[]>([]),[tasks,setTasks]=useState<Task[]>([]),[videos,setVideos]=useState<RivalVideo[]>([]),[videoCompletions,setVideoCompletions]=useState<VideoCompletion[]>([])
+  const [members,setMembers]=useState<Profile[]>([]),[tasks,setTasks]=useState<Task[]>([]),[videos,setVideos]=useState<RivalVideo[]>([]),[videoCompletions,setVideoCompletions]=useState<VideoCompletion[]>([]),[ledger,setLedger]=useState<ScoreEntry[]>([])
   const [tab,setTab]=useState<Tab>('home'),[code,setCode]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[inviteModal,setInviteModal]=useState<Room|null>(null)
   const [taskTitle,setTaskTitle]=useState(''),[category,setCategory]=useState('سلامتی'),[points,setPoints]=useState(100)
   const [videoTitle,setVideoTitle]=useState(''),[videoDuration,setVideoDuration]=useState(''),[videoDescription,setVideoDescription]=useState(''),[videoUrl,setVideoUrl]=useState(''),[videoPoints,setVideoPoints]=useState(10)
@@ -25,7 +26,7 @@ export default function App() {
   useEffect(()=>{
     if(!supabase){setLoading(false);return}
     supabase.auth.getSession().then(({data})=>{setSession(data.session);setLoading(false)})
-    const {data}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==='SIGNED_OUT'){setRoom(null);setMembers([]);setTasks([]);setVideos([]);setVideoCompletions([])}})
+    const {data}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==='SIGNED_OUT'){setRoom(null);setMembers([]);setTasks([]);setVideos([]);setVideoCompletions([]);setLedger([])}})
     return ()=>data.subscription.unsubscribe()
   },[])
   const loadRoom=async():Promise<Room|null>=>{
@@ -38,12 +39,14 @@ export default function App() {
   }
   const loadShared=async(roomId:string)=>{
     if(!supabase)return
-    const [{data:acts,error:a},{data:vids,error:v},{data:links}]=await Promise.all([
+    const [{data:acts,error:a},{data:vids,error:v},{data:links},{data:scoreRows,error:scoreError}]=await Promise.all([
       supabase.from('rival_activities').select('id,title,category,points,completed_at,user_id').eq('room_id',roomId).order('created_at',{ascending:false}),
       supabase.from('rival_videos').select('id,title,duration,description,youtube_url,points,user_id').eq('room_id',roomId).order('created_at',{ascending:false}),
-      supabase.from('rival_room_members').select('user_id').eq('room_id',roomId)
+      supabase.from('rival_room_members').select('user_id').eq('room_id',roomId),
+      supabase.from('rival_score_ledger').select('id,user_id,points,created_at,reason').eq('room_id',roomId).order('created_at',{ascending:false})
     ])
     if(a)setMessage(a.message);else setTasks(acts||[])
+    if(scoreError)setMessage(scoreError.message);else setLedger(scoreRows||[])
     if(!v){setVideos(vids||[]);const ids=(vids||[]).map((x:any)=>x.id);if(ids.length){const {data}=await supabase.from('rival_video_completions').select('video_id,user_id,completed_at').in('video_id',ids);setVideoCompletions(data||[])}else setVideoCompletions([])}
     if(links?.length){const {data}=await supabase.from('rival_profiles').select('id,display_name,username,bio,avatar_url').in('id',links.map(x=>x.user_id));setMembers(data||[])}
   }
@@ -54,7 +57,8 @@ export default function App() {
     const ch=supabase.channel('rival-live-'+room.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'rival_activities',filter:'room_id=eq.'+room.id},()=>loadShared(room.id))
       .on('postgres_changes',{event:'*',schema:'public',table:'rival_videos',filter:'room_id=eq.'+room.id},()=>loadShared(room.id))
-      .on('postgres_changes',{event:'*',schema:'public',table:'rival_video_completions'},()=>loadShared(room.id)).subscribe()
+      .on('postgres_changes',{event:'*',schema:'public',table:'rival_video_completions'},()=>loadShared(room.id))
+      .on('postgres_changes',{event:'*',schema:'public',table:'rival_score_ledger',filter:'room_id=eq.'+room.id},()=>loadShared(room.id)).subscribe()
     return ()=>{supabase?.removeChannel(ch)}
   },[room?.id])
   const signIn=async()=>{if(!supabase)return;setBusy(true);const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error){setMessage(error.message);setBusy(false)}}
@@ -75,8 +79,8 @@ export default function App() {
   const toggleVideo=async(v:RivalVideo)=>{if(!supabase||!session?.user||!room)return;const done=videoCompletions.some(c=>c.video_id===v.id&&c.user_id===session.user.id);setBusy(true);const result=done?await supabase.from('rival_video_completions').delete().eq('video_id',v.id).eq('user_id',session.user.id):await supabase.from('rival_video_completions').insert({video_id:v.id,user_id:session.user.id});if(result.error)setMessage(result.error.message);else await loadShared(room.id);setBusy(false)}
   const deleteVideo=async(v:RivalVideo)=>{if(!supabase||v.user_id!==session?.user?.id||!room)return;const {error}=await supabase.from('rival_videos').delete().eq('id',v.id);if(error)setMessage(error.message);else loadShared(room.id)}
   const myId=session?.user?.id
-  const score=(id:string)=>tasks.filter(t=>t.user_id===id&&t.completed_at&&t.completed_at.slice(0,10)===today()).reduce((s,t)=>s+t.points,0)+videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===id)).reduce((s,v)=>s+v.points,0)
-  const totalScore=(id:string)=>tasks.filter(t=>t.user_id===id&&t.completed_at).reduce((s,t)=>s+t.points,0)+videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===id)).reduce((s,v)=>s+v.points,0)
+  const score=(id:string)=>ledger.filter(x=>x.user_id===id&&new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.created_at))===today()).reduce((s,x)=>s+x.points,0)
+  const totalScore=(id:string)=>ledger.filter(x=>x.user_id===id).reduce((s,x)=>s+x.points,0)
   const me=members.find(m=>m.id===myId)
   useEffect(()=>{if(me){setEditName(me.display_name||'');setEditUsername(me.username||'');setEditBio(me.bio||'');setEditAvatar(me.avatar_url||'')}},[me?.id,me?.display_name,me?.username,me?.bio,me?.avatar_url])
   const saveProfile=async()=>{if(!supabase||!session?.user)return;setBusy(true);const {error}=await supabase.from('rival_profiles').upsert({id:session.user.id,display_name:editName.trim()||displayName,username:editUsername.trim(),bio:editBio.trim(),avatar_url:editAvatar.trim()},{onConflict:'id'});if(error)setMessage(error.message);else{setMessage('پروفایل ذخیره شد.');if(room)await loadShared(room.id)}setBusy(false)}
