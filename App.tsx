@@ -113,8 +113,7 @@ export default function App() {
   const todayPoints=score(myId||'')
   const myLevel=Math.floor(Math.sqrt(Math.max(0,totalScore(myId||''))/500))+1
   const levelProgress=Math.min(100,Math.round((totalScore(myId||'')-500*(myLevel-1)**2)/(500*(myLevel**2-(myLevel-1)**2))*100))
-  const frameTier=myLevel>=10?'diamond':myLevel>=6?'gold':myLevel>=3?'silver':'bronze'
-  const completedVideos=videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===myId)).length
+const completedVideos=videos.filter(v=>videoCompletions.some(c=>c.video_id===v.id&&c.user_id===myId)).length
   const greeting= new Date().getHours()<12?'صبح بخیر':new Date().getHours()<18?'روز بخیر':'شب بخیر'
   if(loading)return <div className="loading-screen"><BrandMark /><b>RIVAL</b><span>در حال آماده‌سازی فضای رقابت…</span></div>
   if(!isSupabaseConfigured||!supabase)return <div className="app-shell"><main className="content"><h1>اتصال برنامه تنظیم نشده</h1><p>تنظیمات Supabase در نسخه منتشرشده باید بررسی شود.</p></main></div>
