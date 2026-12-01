@@ -185,3 +185,4 @@ function AvatarArt({avatar,frame,compact=false}:{avatar:string;frame:string;comp
   return <div className={"avatar-art emoji-avatar frame-"+frame+(compact?" compact":"")} style={{background:"radial-gradient(circle at 34% 24%,"+glow+"88,#20202b 68%)",display:"grid",placeItems:"center",overflow:"hidden",borderRadius:"50%",boxShadow:"inset 0 2px 8px #ffffff55,0 5px 18px "+glow+"55",border:"1px solid "+glow+"99"}}>
     <span role="img" aria-label={"RIVAL avatar "+(n+1)} style={{fontSize:compact?"1.2rem":"2.65rem",lineHeight:1,filter:"drop-shadow(0 3px 1px #fff8) drop-shadow(0 7px 3px #000b) drop-shadow(0 0 10px "+glow+")",transform:"translateY(0) scale(.96)",textShadow:"0 2px 0 #ffffff66,0 5px 2px #0009"}}>{emojis[n]}</span>
   </div>
+}
