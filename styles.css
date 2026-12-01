@@ -278,3 +278,15 @@ button,input,select,textarea{font-family:inherit}
 .home-columns.home-competition-layout+.stats-grid .stat-card{padding:18px;min-height:128px}
 .home-columns.home-competition-layout+.stats-grid .stat-card strong{font-size:25px}
 @media(max-width:520px){.home-level{padding:14px 15px}.home-competition-layout>.section-card{padding:16px 13px;border-radius:18px}.home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:40px minmax(0,1fr) 76px;padding-left:9px;padding-right:9px}.home-competition-layout .table-row{min-height:68px}.home-competition-layout .table-row>strong{min-width:62px;font-size:16px;padding:8px 7px}.home-competition-layout .rank-person{font-size:12px;gap:6px}.home-columns.home-competition-layout+.stats-grid{gap:8px}.home-columns.home-competition-layout+.stats-grid .stat-card{padding:13px;min-height:116px}}
+
+/* Activity score placement: penalty left, positive points to its right; color alone identifies each */
+.activity-card .activity-negative{order:0!important;flex:none!important;min-width:42px!important;color:#e0525d!important;background:transparent!important;padding:0!important}
+.activity-card .activity-negative small{display:none!important}
+.activity-card .task-detail{order:1!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important;direction:rtl!important;text-align:right!important}
+.activity-card .task-detail>b{flex:1;min-width:0}
+.activity-card .task-detail>small{display:none!important}
+.activity-card .activity-positive{display:block!important;flex:none!important;color:#23945e!important;font-size:14px!important;font-weight:900!important;direction:ltr!important;white-space:nowrap!important}
+.activity-card .activity-positive small{display:none!important}
+.activity-card .activity-check{order:2!important;margin-left:auto!important;flex:none!important}
+.activity-card-tools{order:3!important}
+@media(max-width:440px){.activity-card .activity-negative{min-width:34px!important}.activity-card .task-detail{gap:7px!important}.activity-card .activity-positive{font-size:12px!important}}
