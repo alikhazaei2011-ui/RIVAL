@@ -199,3 +199,22 @@ button,input,select,textarea{font-family:inherit}
 .activity-card-tools .edit-task-btn,.activity-card-tools .delete-btn{width:25px;height:25px;min-width:25px;border-radius:8px;font-size:14px}
 @media(max-width:440px){.activity-page .activity-grid{gap:8px}.activity-page .activity-card{gap:7px;min-height:105px;padding:12px 8px!important}.activity-card .activity-negative{min-width:34px;font-size:13px}.activity-card .activity-check{width:32px;height:32px;min-width:32px}.activity-card .task-detail>b{font-size:11px}}
 @media(max-width:340px){.activity-page .activity-grid{grid-template-columns:1fr}}
+
+/* Screenshot-matched activity layout: one vertical glass panel, RTL titles, left penalties, right circular check */
+.activity-page .activity-grid{display:flex!important;flex-direction:column;gap:0!important;margin-top:12px;padding:12px 16px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:0 12px 34px #00000012}
+.activity-page .activity-card{direction:ltr;display:flex;align-items:center;gap:14px;position:relative;min-height:112px;padding:17px 0!important;border:0!important;border-radius:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important;box-shadow:none!important}
+.activity-page .activity-card:last-child{border-bottom:0!important}
+.activity-card .activity-negative{order:0;min-width:42px;padding:0;background:transparent;color:#e05a62;font-size:14px;font-weight:800}
+.activity-card .task-detail{order:1;direction:rtl;text-align:right;align-items:flex-start;gap:5px}
+.activity-card .task-detail>b{font-size:clamp(14px,3.8vw,18px);font-weight:800;line-height:1.9}
+.activity-card .task-detail>small{display:none}
+.activity-card .activity-positive{font-size:12px;font-weight:800;color:#62c58a}
+.activity-card .activity-positive small{display:none}
+.activity-card .activity-check{order:2;margin-left:auto;width:42px;height:42px;min-width:42px;border-radius:50%;border:2px solid #8a78ad;background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #ffffff12}
+.activity-card .activity-check>span{display:none}
+.activity-card .activity-check.done{background:#269d62;border-color:#269d62;color:#fff}
+.activity-card-tools{position:static;order:3;display:flex;flex-direction:column;gap:5px;flex:none}
+.activity-card-tools .edit-task-btn,.activity-card-tools .delete-btn{width:26px;height:26px;min-width:26px;border-radius:8px}
+.activity-page .activity-title{align-items:center}
+.activity-page .activity-title .count-pill{display:none}
+@media(max-width:440px){.activity-page .activity-grid{padding:8px 13px}.activity-page .activity-card{min-height:104px;gap:10px;padding:14px 0!important}.activity-card .activity-negative{min-width:35px;font-size:12px}.activity-card .activity-check{width:36px;height:36px;min-width:36px}.activity-card .task-detail>b{font-size:14px}}
