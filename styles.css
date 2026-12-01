@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&family=Sora:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 :root{font-family:'Vazirmatn',sans-serif;color-scheme:light;--bg:#f6f2eb;--paper:#fffdf9;--surface:#fffefa;--ink:#211f1b;--muted:#918b80;--line:#eae3d8;--gold:#d8a443;--gold2:#f0c875;--gold-pale:#fbf0d8;--dark:#24221e;--shadow:0 12px 35px rgba(49,39,22,.055);font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#171715;--paper:#211f1b;--surface:#26241f;--ink:#f7f1e7;--muted:#aaa194;--line:#39352e;--gold:#e5b85e;--gold2:#f2d18a;--gold-pale:#3b3020;--dark:#f4ead8;--shadow:0 12px 35px rgba(0,0,0,.2)}
@@ -60,3 +60,34 @@
 @keyframes formIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.profile-layout{grid-template-columns:.55fr 1.45fr}}
 @media(max-width:650px){.activity-page,.video-page{padding:14px}.compact-form{padding:13px}.profile-layout{grid-template-columns:1fr}.profile-card .avatar-art:not(.compact){width:76px;height:76px}}
+
+
+/* RIVAL typography system: Vazirmatn for Persian, Sora for Latin */
+:root{font-family:'Vazirmatn','Sora',sans-serif}
+html,body,#root,.app-shell,.auth-page,.loading-screen{font-family:'Vazirmatn','Sora',sans-serif}
+button,input,select,textarea{font-family:inherit}
+[dir="ltr"],.page-kicker,.brand small,.brand b,.auth-brand,.auth-foot,.hero-tag{font-family:'Sora','Vazirmatn',sans-serif}
+
+/* Custom premium level progress — no native/browser styling */
+.home-level{position:relative;overflow:hidden;background:linear-gradient(115deg,var(--surface),var(--gold-pale) 145%);border:1px solid #d8a44338}
+.home-level .level-progress>i{height:10px;background:color-mix(in srgb,var(--gold) 13%,var(--paper));border:1px solid #d8a44325;border-radius:30px;overflow:hidden;box-shadow:inset 0 2px 4px #0000000a}
+.home-level .level-progress>i span{background:linear-gradient(90deg,#9c6b25 0%,#d8a443 48%,#f3d58f 100%);box-shadow:0 0 12px #d8a44365;position:relative;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.home-level .level-progress>i span:after{content:"";position:absolute;inset:1px 2px auto;height:35%;border-radius:20px;background:#ffffff65}
+.home-level-top>strong{font-family:'Sora','Vazirmatn',sans-serif;font-weight:800}
+
+/* Trading-style performance chart */
+.analytics-page{padding:22px}
+.chart-period{font-size:9px;color:var(--gold);background:var(--gold-pale);padding:7px 11px;border-radius:30px;font-weight:700}
+.chart-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 18px}
+.chart-summary>div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.chart-summary small{display:block;color:var(--muted);font-size:9px;margin-bottom:7px}
+.chart-summary b{font:800 21px 'Sora','Vazirmatn',sans-serif;color:var(--ink)}
+.line-chart-wrap{background:linear-gradient(180deg,var(--bg),var(--surface));border:1px solid var(--line);border-radius:17px;padding:15px 12px 10px;overflow:hidden}
+.line-chart{width:100%;height:230px;display:block;overflow:visible}
+.chart-gridline{stroke:var(--line);stroke-width:.7;stroke-dasharray:2 3}
+.chart-line{fill:none;stroke:#c18c35;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 3px 4px #c18c3540)}
+.chart-dot{fill:var(--surface);stroke:#c18c35;stroke-width:2;vector-effect:non-scaling-stroke}
+.chart-labels{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:8px}
+.chart-labels span{text-align:center;font-size:8px;color:var(--muted);white-space:nowrap}
+.chart-footnote{font-size:9px;color:var(--muted);margin:13px 2px 0;line-height:1.9}
+@media(max-width:650px){.analytics-page{padding:15px}.line-chart{height:195px}.chart-summary b{font-size:18px}.chart-labels span{font-size:7px}}
