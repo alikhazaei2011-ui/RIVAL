@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
-import { Activity, Bell, Check, ChevronLeft, CircleHelp, Clapperboard, ClipboardCheck, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Lock, Medal, Moon, Play, Plus, Settings, Shield, Swords, Trash2, TrendingUp, Trophy, UserRound, Video, X, Zap } from 'lucide-react'
+import { Activity, Bell, Check, ChevronLeft, CircleHelp, Clapperboard, ClipboardCheck, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Lock, Moon, Play, Plus, Settings, Shield, Swords, Trash2, TrendingUp, Trophy, UserRound, Video, X, Zap } from 'lucide-react'
 
 type Room = { id: string; invite_code: string; title: string }
 type Profile = { id: string; display_name: string; username?: string | null; bio?: string | null; avatar_url?: string | null }
@@ -123,7 +123,7 @@ export default function App() {
   const previousMonthRanks=members.map(m=>({...m,monthPoints:ledger.filter(x=>x.user_id===m.id&&new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit'}).format(new Date(x.created_at))===prevMonthKey).reduce((sum,x)=>sum+x.points,0)})).sort((a,b)=>b.monthPoints-a.monthPoints);
   const previousMonthChampion=previousMonthRanks.length&&previousMonthRanks[0].monthPoints>0&&previousMonthRanks[0].monthPoints> (previousMonthRanks[1]?.monthPoints??-Infinity)?previousMonthRanks[0]:null;
 
-  const myTasks=tasks,completed=dailyTasks.filter(t=>t.user_id===myId&&!!t.completed_at).length,activityProgress=tasks.length?Math.round(completed/tasks.length*100):0
+  const myTasks=tasks,completed=dailyTasks.filter(t=>t.user_id===myId&&!!t.completed_at).length
   const todayPoints=score(myId||'')
   const chartDays=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);return {key,label:d.toLocaleDateString('fa-IR',{day:'numeric',month:'short'}),value:ledger.filter(x=>x.user_id===myId&&new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.created_at))===key).reduce((sum,x)=>sum+x.points,0)}})
   const chartMax=Math.max(100,...chartDays.map(x=>x.value))
