@@ -236,3 +236,20 @@ button,input,select,textarea{font-family:inherit}
 .activity-card .activity-check{order:2;margin-left:auto}
 .activity-card-tools{order:3}
 .activity-page>.freeze-card{margin-top:14px}
+
+/* Home competition emphasis and clear score alignment */
+.home-competition-layout{margin-top:16px!important;margin-bottom:16px!important}
+.home-competition-layout>.section-card{padding:clamp(18px,3vw,26px)!important;border-radius:22px!important;border:1px solid var(--line);box-shadow:0 12px 30px #00000012}
+.home-competition-layout .section-head h3{font-size:clamp(19px,4vw,23px)!important;font-weight:900}
+.home-competition-layout .section-head p{font-size:12px}
+.home-competition-layout .ranking-table{width:100%;margin-top:16px}
+.home-competition-layout .table-head,.home-competition-layout .table-row{display:grid!important;grid-template-columns:52px minmax(0,1fr) minmax(78px,auto)!important;align-items:center!important;column-gap:12px!important}
+.home-competition-layout .table-head{padding:11px 14px!important;font-size:11px}
+.home-competition-layout .table-row{min-height:76px!important;padding:12px 14px!important}
+.home-competition-layout .table-row>strong,.home-competition-layout .table-head>span:last-child{text-align:center!important;justify-self:center;min-width:72px}
+.home-competition-layout .table-row>strong{font-size:clamp(18px,4vw,22px)!important;font-weight:900}
+.home-competition-layout .rank-person{min-width:0;display:flex;align-items:center;gap:8px;font-size:14px}
+.home-competition-layout .room-code{margin-top:16px}
+.home-competition-layout+.stats-grid{margin-top:14px}
+.home-level{margin-top:14px!important;margin-bottom:14px!important;padding:16px 18px!important}
+@media(max-width:430px){.home-competition-layout>.section-card{padding:15px!important}.home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:38px minmax(0,1fr) 68px!important;column-gap:7px!important}.home-competition-layout .table-row{min-height:68px!important;padding:10px 8px!important}.home-competition-layout .table-row>strong,.home-competition-layout .table-head>span:last-child{min-width:58px}.home-competition-layout .rank-person{font-size:12px}}
