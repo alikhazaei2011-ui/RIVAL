@@ -81,6 +81,7 @@ export default function App() {
     const ch=supabase.channel('rival-live-'+room.id)
       .on('postgres_changes',{event:'*',schema:'public',table:'rival_activities',filter:'room_id=eq.'+room.id},()=>loadShared(room.id))
       .on('postgres_changes',{event:'*',schema:'public',table:'rival_videos',filter:'room_id=eq.'+room.id},()=>loadShared(room.id))
+      .on('postgres_changes',{event:'*',schema:'public',table:'rival_room_members',filter:'room_id=eq.'+room.id},()=>loadShared(room.id))
       .on('postgres_changes',{event:'*',schema:'public',table:'rival_video_completions'},()=>loadShared(room.id))
       .on('postgres_changes',{event:'*',schema:'public',table:'rival_score_ledger',filter:'room_id=eq.'+room.id},()=>loadShared(room.id)).subscribe()
     return ()=>{supabase?.removeChannel(ch)}
