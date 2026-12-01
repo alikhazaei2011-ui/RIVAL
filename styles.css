@@ -218,3 +218,21 @@ button,input,select,textarea{font-family:inherit}
 .activity-page .activity-title{align-items:center}
 .activity-page .activity-title .count-pill{display:none}
 @media(max-width:440px){.activity-page .activity-grid{padding:8px 13px}.activity-page .activity-card{min-height:104px;gap:10px;padding:14px 0!important}.activity-card .activity-negative{min-width:35px;font-size:12px}.activity-card .activity-check{width:36px;height:36px;min-width:36px}.activity-card .task-detail>b{font-size:14px}}
+
+/* Dashboard cleanup requested: one prominent competition card, champions/punishment below */
+.home-columns.home-competition-layout{display:grid;grid-template-columns:minmax(0,1fr);margin:18px 0}
+.home-competition-layout>.section-card{width:100%;padding:22px}
+.home-competition-layout .ranking-table{margin-top:14px}
+.home-competition-layout .table-row{min-height:70px}
+.home-bottom-insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 30px}
+.home-bottom-insights>.home-champion,.home-bottom-insights>.home-punishment{min-height:140px;padding:20px}
+@media(max-width:520px){.home-bottom-insights{grid-template-columns:1fr;gap:10px}.home-bottom-insights>.home-champion,.home-bottom-insights>.home-punishment{min-height:unset;padding:16px}.home-competition-layout>.section-card{padding:16px}}
+/* Keep the activity list as the reference panel; freeze sits immediately underneath */
+.activity-page .activity-grid{display:flex!important;flex-direction:column;gap:0!important}
+.activity-page .activity-card{direction:ltr}
+.activity-card .activity-negative{order:0;color:#e0525d}
+.activity-card .task-detail{order:1;direction:rtl;text-align:right}
+.activity-card .activity-positive{color:#23945e;direction:rtl;justify-content:flex-end}
+.activity-card .activity-check{order:2;margin-left:auto}
+.activity-card-tools{order:3}
+.activity-page>.freeze-card{margin-top:14px}
