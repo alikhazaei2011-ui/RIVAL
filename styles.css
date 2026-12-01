@@ -253,3 +253,28 @@ button,input,select,textarea{font-family:inherit}
 .home-competition-layout+.stats-grid{margin-top:14px}
 .home-level{margin-top:14px!important;margin-bottom:14px!important;padding:16px 18px!important}
 @media(max-width:430px){.home-competition-layout>.section-card{padding:15px!important}.home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:38px minmax(0,1fr) 68px!important;column-gap:7px!important}.home-competition-layout .table-row{min-height:68px!important;padding:10px 8px!important}.home-competition-layout .table-row>strong,.home-competition-layout .table-head>span:last-child{min-width:58px}.home-competition-layout .rank-person{font-size:12px}}
+
+/* Dashboard hierarchy: level progress first, prominent competition, daily stats underneath */
+.home-level{margin:0 0 16px;padding:17px 20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.home-level-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-level-top>div{display:flex;flex-direction:column;gap:4px}
+.home-level-top small{font-size:11px;color:var(--muted)}
+.home-level-top b{font-size:16px;color:var(--ink)}
+.home-level-top>strong{font-size:20px;color:var(--gold)}
+.home-level .level-progress{margin-top:12px}
+.home-level>p{margin:8px 0 0;font-size:10px;color:var(--muted)}
+.home-columns.home-competition-layout{margin:16px 0 14px}
+.home-competition-layout>.section-card{padding:22px 24px;border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px #00000012}
+.home-competition-layout .section-head h3{font-size:20px}
+.home-competition-layout .section-head p{font-size:12px}
+.home-competition-layout .ranking-table{margin-top:18px}
+.home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:58px minmax(0,1fr) 100px;align-items:center}
+.home-competition-layout .table-head{padding:12px 16px;font-size:12px}
+.home-competition-layout .table-row{min-height:76px;padding:12px 16px;font-size:15px}
+.home-competition-layout .table-row>strong{font-size:19px;text-align:center;justify-self:center;min-width:76px;padding:9px 12px;border-radius:12px;background:var(--gold-pale);color:var(--gold)}
+.home-competition-layout .rank-person{font-size:15px;gap:10px}
+.home-competition-layout .room-code{margin-top:16px}
+.home-columns.home-competition-layout+.stats-grid{margin:14px 0 18px;gap:12px}
+.home-columns.home-competition-layout+.stats-grid .stat-card{padding:18px;min-height:128px}
+.home-columns.home-competition-layout+.stats-grid .stat-card strong{font-size:25px}
+@media(max-width:520px){.home-level{padding:14px 15px}.home-competition-layout>.section-card{padding:16px 13px;border-radius:18px}.home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:40px minmax(0,1fr) 76px;padding-left:9px;padding-right:9px}.home-competition-layout .table-row{min-height:68px}.home-competition-layout .table-row>strong{min-width:62px;font-size:16px;padding:8px 7px}.home-competition-layout .rank-person{font-size:12px;gap:6px}.home-columns.home-competition-layout+.stats-grid{gap:8px}.home-columns.home-competition-layout+.stats-grid .stat-card{padding:13px;min-height:116px}}
