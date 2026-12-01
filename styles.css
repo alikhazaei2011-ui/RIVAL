@@ -181,3 +181,21 @@ button,input,select,textarea{font-family:inherit}
 @media(max-width:850px){.home-insights{grid-template-columns:1fr 1fr}.home-activity-progress{grid-column:1/-1}}
 @media(max-width:520px){.home-insights{grid-template-columns:1fr 1fr;gap:8px}.home-activity-progress{grid-column:1/-1;padding:13px}.home-champion,.home-punishment{padding:12px}.home-progress-row .activity-progress-ring{width:72px;height:72px}}
 /* Remove outdated separate navigation destinations */
+
+/* Activity cards: compact 2-column tiles with red penalties and green check-in */
+.activity-page .activity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.activity-page .activity-card{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:112px;padding:14px!important;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--surface),var(--bg));box-shadow:0 5px 16px #00000008}
+.activity-card .activity-negative{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;min-width:42px;padding:8px 5px;border-radius:12px;background:#fff0ee;color:#d34b42;font-size:15px;font-weight:900;direction:ltr}
+.activity-card .activity-negative small{font-size:9px;font-weight:700;direction:rtl}
+.activity-card .task-detail{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.activity-card .task-detail>b{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.activity-card .task-detail>small{font-size:9px;color:var(--muted)}
+.activity-positive{display:flex;align-items:center;gap:4px;color:#23945e;font-size:12px;direction:ltr;justify-content:flex-end}
+.activity-positive small{font-size:8px;font-weight:600;direction:rtl}
+.activity-card .activity-check{width:37px;height:37px;min-width:37px;border:2px solid #65ad7c;border-radius:50%;background:#effaf2;color:#21834d;display:grid;place-items:center}
+.activity-card .activity-check>span{width:10px;height:10px;border-radius:50%;background:#69b783}
+.activity-card .activity-check.done{background:#23945e;border-color:#23945e;color:white}
+.activity-card-tools{position:absolute;left:9px;top:7px;display:flex;gap:4px}
+.activity-card-tools .edit-task-btn,.activity-card-tools .delete-btn{width:25px;height:25px;min-width:25px;border-radius:8px;font-size:14px}
+@media(max-width:440px){.activity-page .activity-grid{gap:8px}.activity-page .activity-card{gap:7px;min-height:105px;padding:12px 8px!important}.activity-card .activity-negative{min-width:34px;font-size:13px}.activity-card .activity-check{width:32px;height:32px;min-width:32px}.activity-card .task-detail>b{font-size:11px}}
+@media(max-width:340px){.activity-page .activity-grid{grid-template-columns:1fr}}
