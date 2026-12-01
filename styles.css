@@ -290,3 +290,13 @@ button,input,select,textarea{font-family:inherit}
 .activity-card .activity-check{order:2!important;margin-left:auto!important;flex:none!important}
 .activity-card-tools{order:3!important}
 @media(max-width:440px){.activity-card .activity-negative{min-width:34px!important}.activity-card .task-detail{gap:7px!important}.activity-card .activity-positive{font-size:12px!important}}
+
+
+/* RIVAL activity score order: red penalty first, green reward immediately to its right */
+.activity-card .activity-negative{order:0!important}
+.activity-card>.activity-positive{order:1!important;display:block!important;flex:none!important;white-space:nowrap!important;color:#23945e!important;font-size:14px!important;font-weight:900!important;direction:ltr!important}
+.activity-card>.activity-positive small{display:none!important}
+.activity-card .task-detail{order:2!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;direction:rtl!important;text-align:right!important}
+.activity-card .activity-check{order:3!important;margin-left:auto!important}
+.activity-card-tools{order:4!important}
+@media(max-width:440px){.activity-card>.activity-positive{font-size:12px!important}.activity-card .task-detail{gap:4px!important}}
