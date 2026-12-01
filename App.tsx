@@ -4,7 +4,8 @@ import { Activity, Bell, Check, ChevronLeft, CircleHelp, Clapperboard, Clipboard
 
 type Room = { id: string; invite_code: string; title: string }
 type Profile = { id: string; display_name: string; username?: string | null; bio?: string | null; avatar_url?: string | null }
-type Task = { id: string; title: string; category: string; points: number; negative_points:number; user_id: string; created_at:string }\ntype DailyTask = {id:string;activity_id:string;user_id:string;activity_date:string;completed_at:string|null;settled_at:string|null;points_applied:number|null}
+type Task = { id: string; title: string; category: string; points: number; negative_points:number; user_id: string; created_at:string }
+type DailyTask = {id:string;activity_id:string;user_id:string;activity_date:string;completed_at:string|null;settled_at:string|null;points_applied:number|null}
 type RivalVideo = { id: string; title: string; duration: string; description: string; youtube_url: string; points: number; user_id: string }
 type VideoCompletion = { video_id: string; user_id: string; completed_at: string }
 type ScoreEntry = { id: string; user_id: string; points: number; created_at: string; reason: string }
@@ -62,7 +63,8 @@ export default function App() {
       supabase.from('rival_room_members').select('user_id').eq('room_id',roomId),
       supabase.from('rival_score_ledger').select('id,user_id,points,created_at,reason').eq('room_id',roomId).order('created_at',{ascending:false})
     ])
-    if(a)setMessage(a.message);else setTasks(acts||[])\n    const {data:daily,error:dailyError}=await supabase.from('rival_activity_daily').select('id,activity_id,user_id,activity_date,completed_at,settled_at,points_applied').eq('room_id',roomId).eq('activity_date',today());\n    if(dailyError)setMessage(dailyError.message);else setDailyTasks(daily||[])
+    if(a)setMessage(a.message);else setTasks(acts||[])
+    const {data:daily,error:dailyError}=await supabase.from('rival_activity_daily').select('id,activity_id,user_id,activity_date,completed_at,settled_at,points_applied').eq('room_id',roomId).eq('activity_date',today());\n    if(dailyError)setMessage(dailyError.message);else setDailyTasks(daily||[])
     if(scoreError)setMessage(scoreError.message);else setLedger(scoreRows||[])
     if(!v){setVideos(vids||[]);const ids=(vids||[]).map((x:any)=>x.id);if(ids.length){const {data}=await supabase.from('rival_video_completions').select('video_id,user_id,completed_at').in('video_id',ids);setVideoCompletions(data||[])}else setVideoCompletions([])}
     if(links?.length){const {data}=await supabase.from('rival_profiles').select('id,display_name,username,bio,avatar_url').in('id',links.map(x=>x.user_id));setMembers(data||[])}
