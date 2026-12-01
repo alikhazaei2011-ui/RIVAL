@@ -91,3 +91,7 @@ button,input,select,textarea{font-family:inherit}
 .chart-labels span{text-align:center;font-size:8px;color:var(--muted);white-space:nowrap}
 .chart-footnote{font-size:9px;color:var(--muted);margin:13px 2px 0;line-height:1.9}
 @media(max-width:650px){.analytics-page{padding:15px}.line-chart{height:195px}.chart-summary b{font-size:18px}.chart-labels span{font-size:7px}}
+
+
+/* Shared daily activity states */
+.task-dual{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--muted,#777)}.task-dual>span{display:inline-flex;align-items:center;gap:6px}.task-dual .task-toggle{width:24px;height:24px;min-width:24px}.mini-status{width:10px;height:10px;border-radius:50%;background:#c9c2b6;display:inline-block}.mini-status.done{background:#269b69}.task-item .task-detail{flex:1;min-width:0}.task-item .task-detail small{display:block}.task-item .task-score{white-space:nowrap}.helper-text{font-size:12px;color:var(--muted,#777);line-height:1.8;margin:8px 0 14px}
