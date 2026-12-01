@@ -300,3 +300,23 @@ button,input,select,textarea{font-family:inherit}
 .activity-card .activity-check{order:3!important;margin-left:auto!important}
 .activity-card-tools{order:4!important}
 @media(max-width:440px){.activity-card>.activity-positive{font-size:12px!important}.activity-card .task-detail{gap:4px!important}}
+
+
+/* Restore the competition table to its regular dashboard size */
+.home-competition-layout>.section-card{padding:20px!important;border-radius:19px!important;box-shadow:var(--shadow)!important}
+.home-competition-layout .section-head h3{font-size:14px!important;font-weight:700!important}
+.home-competition-layout .section-head p{font-size:10px!important}
+.home-competition-layout .ranking-table{margin-top:0!important}
+.home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:55px 1fr 85px!important;column-gap:8px!important;padding:12px 10px!important}
+.home-competition-layout .table-head{font-size:9px!important}
+.home-competition-layout .table-row{min-height:0!important;font-size:11px!important}
+.home-competition-layout .table-row>strong{font-size:13px!important;font-weight:700!important;min-width:0!important;padding:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important}
+.home-competition-layout .rank-person{font-size:11px!important;gap:9px!important}
+.home-competition-layout .room-code{margin-top:12px!important}
+@media(max-width:520px){
+ .home-competition-layout>.section-card{padding:15px!important}
+ .home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:40px 1fr 65px!important;padding:10px 7px!important}
+ .home-competition-layout .table-row{min-height:0!important}
+ .home-competition-layout .table-row>strong{min-width:0!important;font-size:13px!important;padding:0!important}
+ .home-competition-layout .rank-person{font-size:10px!important;gap:6px!important}
+}
