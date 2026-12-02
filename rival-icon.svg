@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M32 4 54 12v17c0 14-8.8 24.7-22 31C18.8 53.7 10 43 10 29V12L32 4Z" fill="#29251f" stroke="#d8a443" stroke-width="2.5" stroke-linejoin="round"/><path d="M21 19 43 43M43 19 21 43" stroke="#f0c875" stroke-width="4" stroke-linecap="round"/><path d="m18 16 7 1-3 7M46 16l-7 1 3 7M18 46l7-1-3-7M46 46l-7-1 3-7" fill="none" stroke="#d8a443" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m32 25 6 7-6 7-6-7 6-7Z" fill="#f0c875"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b7"/><stop offset=".22" stop-color="#d9aa56"/><stop offset=".48" stop-color="#f8d98c"/><stop offset=".72" stop-color="#9d6b2e"/><stop offset="1" stop-color="#f4d184"/></linearGradient>
+  <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe8a6"/><stop offset="1" stop-color="#8f602a"/></linearGradient>
+  <pattern id="grain" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M1 1l2 1M6 4l1 2M3 8l1-1" stroke="#fff1c8" stroke-opacity=".14" stroke-width="1"/></pattern>
+  <clipPath id="clip"><rect x="22" y="22" width="468" height="468" rx="83"/></clipPath>
+</defs>
+<rect width="512" height="512" rx="0" fill="#030303"/>
+<g clip-path="url(#clip)">
+ <rect x="22" y="22" width="468" height="468" fill="#080808"/>
+ <path d="M-20 290 280 22h125L-20 410ZM160 510 510 190v125L290 510ZM370 510 510 385v90l-35 35Z" fill="#101010" opacity=".8"/>
+ <rect x="22" y="22" width="468" height="468" fill="url(#grain)" opacity=".55"/>
+</g>
+<rect x="22" y="22" width="468" height="468" rx="83" fill="none" stroke="url(#edge)" stroke-width="5"/>
+<g fill="url(#gold)" stroke="#f8dfa0" stroke-width="1.5" stroke-linejoin="miter">
+ <path d="M164 311 111 201 165 241 154 250 189 284 205 251 230 281 256 229 282 281 307 251 323 284 358 250 347 241 401 201 348 311Q256 283 164 311Z"/>
+ <path d="M256 145 294 220 278 240 256 261 234 240 218 220Z"/>
+ <path d="M161 328Q256 302 351 328L345 346Q256 322 167 346Z"/>
+</g>
+<path d="M256 192 269 218 256 238 243 218Z" fill="#080808" stroke="#c99a4e" stroke-width="1.5"/>
+<path d="M164 311 111 201 165 241 154 250 189 284 205 251 230 281 256 229 282 281 307 251 323 284 358 250 347 241 401 201 348 311Q256 283 164 311Z M256 145 294 220 278 240 256 261 234 240 218 220Z M161 328Q256 302 351 328L345 346Q256 322 167 346Z" fill="url(#grain)" opacity=".7"/>
+</svg>
