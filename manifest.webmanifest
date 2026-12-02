@@ -10,10 +10,10 @@
   "theme_color": "#080808",
   "icons": [
     {
-      "src": "/RIVAL/rival-crown.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "/RIVAL/rival-crown.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
