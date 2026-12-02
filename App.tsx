@@ -15,7 +15,7 @@ const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year
 const nav: {id:Tab;label:string;icon:any}[] = [
   {id:'home',label:'خانه',icon:Home},{id:'activities',label:'فعالیت‌ها',icon:ClipboardCheck},{id:'videos',label:'ویتو',icon:Clapperboard},{id:'chart',label:'نمودار',icon:TrendingUp}
 ]
-function BrandMark(){return <svg className="brand-logo" viewBox="0 0 64 64" role="img" aria-label="RIVAL"><path d="M32 4 54 12v17c0 14-8.8 24.7-22 31C18.8 53.7 10 43 10 29V12L32 4Z" fill="#29251f" stroke="#d8a443" strokeWidth="2.5" strokeLinejoin="round"/><path d="M21 19 43 43M43 19 21 43" stroke="#f0c875" strokeWidth="4" strokeLinecap="round"/><path d="m18 16 7 1-3 7M46 16l-7 1 3 7M18 46l7-1-3-7M46 46l-7-1 3-7" fill="none" stroke="#d8a443" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><path d="m32 25 6 7-6 7-6-7 6-7Z" fill="#f0c875"/></svg>}
+function BrandMark(){return <img className="brand-logo" src="/RIVAL/rival-crown.svg" alt="RIVAL" /> }
 export default function App() {
   const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[roomLoading,setRoomLoading]=useState(false),[room,setRoom]=useState<Room|null>(null)
   const [members,setMembers]=useState<Profile[]>([]),[tasks,setTasks]=useState<Task[]>([]),[dailyTasks,setDailyTasks]=useState<DailyTask[]>([]),[videos,setVideos]=useState<RivalVideo[]>([]),[videoCompletions,setVideoCompletions]=useState<VideoCompletion[]>([]),[ledger,setLedger]=useState<ScoreEntry[]>([]),[punishmentText,setPunishmentText]=useState('')
