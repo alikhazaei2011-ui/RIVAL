@@ -15,7 +15,7 @@ const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year
 const nav: {id:Tab;label:string;icon:any}[] = [
   {id:'home',label:'خانه',icon:Home},{id:'activities',label:'فعالیت‌ها',icon:ClipboardCheck},{id:'videos',label:'ویتو',icon:Clapperboard},{id:'chart',label:'نمودار',icon:TrendingUp}
 ]
-function BrandMark(){return <img className="brand-logo" src="/RIVAL/rival-crown.svg" alt="RIVAL" /> }
+function BrandMark(){return <img className="brand-logo" src="/RIVAL/rival-crown.png" alt="RIVAL" /> }
 export default function App() {
   const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[roomLoading,setRoomLoading]=useState(false),[room,setRoom]=useState<Room|null>(null)
   const [members,setMembers]=useState<Profile[]>([]),[tasks,setTasks]=useState<Task[]>([]),[dailyTasks,setDailyTasks]=useState<DailyTask[]>([]),[videos,setVideos]=useState<RivalVideo[]>([]),[videoCompletions,setVideoCompletions]=useState<VideoCompletion[]>([]),[ledger,setLedger]=useState<ScoreEntry[]>([]),[punishmentText,setPunishmentText]=useState('')
