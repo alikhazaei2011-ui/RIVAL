@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, isSupabaseConfigured } from './supabase'
+import { Capacitor } from '@capacitor/core'
+import { App as CapacitorApp } from '@capacitor/app'
+import { Browser } from '@capacitor/browser'
 import { Activity, Bell, Check, ChevronLeft, CircleHelp, Clapperboard, ClipboardCheck, Crown, ExternalLink, Flame, Home, LogIn, LogOut, Lock, Moon, Play, Plus, Settings, Shield, Swords, Trash2, TrendingUp, Trophy, UserRound, Video, X, Zap } from 'lucide-react'
 
 type Room = { id: string; invite_code: string; title: string }
@@ -26,6 +29,22 @@ export default function App() {
   const [dark,setDark]=useState(false),[displayName,setDisplayName]=useState('')
   const [editName,setEditName]=useState(''),[editUsername,setEditUsername]=useState(''),[editBio,setEditBio]=useState(''),[editAvatar,setEditAvatar]=useState('avatar01'),[editFrame,setEditFrame]=useState('bronze')
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark])
+  useEffect(()=>{
+    if(!Capacitor.isNativePlatform())return
+    const listener=CapacitorApp.addListener('appUrlOpen',async({url})=>{
+      try{
+        const callback=new URL(url)
+        const authCode=callback.searchParams.get('code')
+        if(authCode&&supabase){
+          const {error}=await supabase.auth.exchangeCodeForSession(authCode)
+          if(error)setMessage(error.message)
+          await Browser.close()
+        }
+      }catch(error:any){setMessage(error?.message||'ورود با گوگل کامل نشد.')}
+    })
+    return()=>{listener.then(handle=>handle.remove())}
+  },[])
+
   useEffect(()=>{const timer=window.setInterval(()=>{const day=today();setSelectedDate(current=>current===day?current:day)},30000);return()=>window.clearInterval(timer)},[])
   useEffect(()=>{
     if(!supabase){setLoading(false);return}
@@ -91,7 +110,18 @@ export default function App() {
       .on('postgres_changes',{event:'*',schema:'public',table:'rival_score_ledger',filter:'room_id=eq.'+room.id},()=>loadShared(room.id)).subscribe()
     return ()=>{supabase?.removeChannel(ch)}
   },[room?.id])
-  const signIn=async()=>{if(!supabase)return;setBusy(true);const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error){setMessage(error.message);setBusy(false)}}
+  const signIn=async()=>{
+    if(!supabase)return
+    setBusy(true)
+    if(Capacitor.isNativePlatform()){
+      const {data,error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:'com.alikhazaei.rival://auth/callback',skipBrowserRedirect:true}})
+      if(error){setMessage(error.message);setBusy(false);return}
+      if(data.url){await Browser.open({url:data.url});setBusy(false)}
+      return
+    }
+    const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}})
+    if(error){setMessage(error.message);setBusy(false)}
+  }
   const createRoom=async()=>{
     if(!supabase||busy)return;setBusy(true);setMessage('')
     try{const {data,error}=await supabase.rpc('create_rival_room',{room_title:'رقابت دونفره'});if(error)throw error
