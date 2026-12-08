@@ -1,28 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20232b"/><stop offset="1" stop-color="#07080b"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".38" stop-color="#e4bd70"/><stop offset="1" stop-color="#a8732d"/></linearGradient>
-  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8df"/><stop offset=".5" stop-color="#d9ad5c"/><stop offset="1" stop-color="#966329"/></linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252936"/><stop offset="1" stop-color="#080a10"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c6"/><stop offset=".45" stop-color="#e5bd70"/><stop offset="1" stop-color="#a66d29"/></linearGradient>
+ <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8e7"/><stop offset=".5" stop-color="#dfc18a"/><stop offset="1" stop-color="#9b713c"/></linearGradient>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<rect x="19" y="19" width="474" height="474" rx="96" fill="none" stroke="#d2a454" stroke-opacity=".58" stroke-width="3"/>
-<circle cx="256" cy="256" r="154" fill="#d5a64e" opacity=".08" filter="url(#shadow)"/>
-<!-- crossed sword blades -->
-<path d="M111 113 139 119 276 258 255 279Z" fill="url(#steel)" stroke="#fff0c3" stroke-width="3" stroke-linejoin="round"/>
-<path d="M401 113 373 119 236 258 257 279Z" fill="url(#steel)" stroke="#fff0c3" stroke-width="3" stroke-linejoin="round"/>
-<path d="M111 113 139 119 127 133Z" fill="#fff5d7"/>
-<path d="M401 113 373 119 385 133Z" fill="#fff5d7"/>
-<!-- guards -->
-<path d="M157 251 194 214 211 231 174 268Q158 278 148 267Q145 259 157 251Z" fill="url(#gold)" stroke="#ffe8ae" stroke-width="4"/>
-<path d="M355 251 318 214 301 231 338 268Q354 278 364 267Q367 259 355 251Z" fill="url(#gold)" stroke="#ffe8ae" stroke-width="4"/>
-<!-- grips -->
-<path d="M145 269 165 289 112 342 92 322Z" fill="#9b6c31" stroke="#f1d18a" stroke-width="4"/>
-<path d="M367 269 347 289 400 342 420 322Z" fill="#9b6c31" stroke="#f1d18a" stroke-width="4"/>
-<path d="m104 310 30 30M116 298l30 30M376 328l30-30M388 340l30-30" stroke="#f8dfa5" stroke-width="5" stroke-linecap="round"/>
-<!-- pommels -->
-<circle cx="101" cy="333" r="17" fill="url(#gold)" stroke="#fff0bd" stroke-width="4"/>
-<circle cx="411" cy="333" r="17" fill="url(#gold)" stroke="#fff0bd" stroke-width="4"/>
-<!-- center clash -->
-<path d="m256 226 9 19 21 3-16 14 4 21-18-11-18 11 4-21-16-14 21-3Z" fill="#fff0bd" stroke="#c18e42" stroke-width="4" stroke-linejoin="round"/>
+<rect x="19" y="19" width="474" height="474" rx="96" fill="none" stroke="#d6ad65" stroke-opacity=".55" stroke-width="3"/>
+<circle cx="256" cy="256" r="166" fill="#d8ad60" opacity=".07"/>
+<!-- Left sword: tip upper-right, hilt lower-left -->
+<path d="M390 105 L402 117 L269 270 L249 250 Z" fill="url(#blade)" stroke="#fff0c9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M390 105 L402 117 L382 113 Z" fill="#fff8e6"/>
+<path d="M236 263 L264 291 L247 308 L219 280 Z" fill="url(#gold)" stroke="#ffebbd" stroke-width="4" stroke-linejoin="round"/>
+<path d="M228 286 L246 304 L137 413 L119 395 Z" fill="#9b6a30" stroke="#e9c47d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M151 379 L169 397 M169 361 L187 379 M133 397 L151 415" stroke="#f5d99d" stroke-width="5" stroke-linecap="round"/>
+<circle cx="128" cy="404" r="17" fill="url(#gold)" stroke="#fff0c5" stroke-width="4"/>
+<!-- Right sword, mirrored for exact balance -->
+<path d="M122 105 L110 117 L243 270 L263 250 Z" fill="url(#blade)" stroke="#fff0c9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M122 105 L110 117 L130 113 Z" fill="#fff8e6"/>
+<path d="M276 263 L248 291 L265 308 L293 280 Z" fill="url(#gold)" stroke="#ffebbd" stroke-width="4" stroke-linejoin="round"/>
+<path d="M284 286 L266 304 L375 413 L393 395 Z" fill="#9b6a30" stroke="#e9c47d" stroke-width="4" stroke-linejoin="round"/>
+<path d="M361 379 L343 397 M343 361 L325 379 M379 397 L361 415" stroke="#f5d99d" stroke-width="5" stroke-linecap="round"/>
+<circle cx="384" cy="404" r="17" fill="url(#gold)" stroke="#fff0c5" stroke-width="4"/>
+<!-- crisp central crossing -->
+<path d="M256 235 L265 250 L281 256 L265 263 L256 279 L247 263 L231 256 L247 250 Z" fill="#fff0c4" stroke="#bd873d" stroke-width="3" stroke-linejoin="round"/>
 </svg>
