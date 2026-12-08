@@ -1,19 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <radialGradient id="bg" cx="50%" cy="42%" r="72%"><stop stop-color="#20232b"/><stop offset="1" stop-color="#050505"/></radialGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c5"/><stop offset=".3" stop-color="#e7c16f"/><stop offset=".68" stop-color="#bd8738"/><stop offset="1" stop-color="#ffe3a0"/></linearGradient>
- <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20232b"/><stop offset="1" stop-color="#07080b"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".38" stop-color="#e4bd70"/><stop offset="1" stop-color="#a8732d"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8df"/><stop offset=".5" stop-color="#d9ad5c"/><stop offset="1" stop-color="#966329"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<rect x="20" y="20" width="472" height="472" rx="94" fill="none" stroke="#c89a4d" stroke-opacity=".65" stroke-width="3"/>
-<path d="M256 103 278 143 323 160 305 205 207 205 189 160 234 143Z" fill="#d5a64e" opacity=".12" filter="url(#glow)"/>
-<path d="M118 191 190 237 256 126 322 237 394 191 359 365 153 365Z" fill="url(#gold)" stroke="#ffe9b3" stroke-width="5" stroke-linejoin="round"/>
-<path d="M153 365H359V394Q359 408 345 408H167Q153 408 153 394Z" fill="#a97832" stroke="#f7d991" stroke-width="4"/>
-<path d="M173 376H339V389H173Z" fill="#f0cd7d" opacity=".9"/>
-<path d="M190 237 207 205 256 126 305 205 322 237 256 272Z" fill="#f7d991" opacity=".32"/>
-<g fill="#fff0c5" stroke="#a97832" stroke-width="4">
- <circle cx="118" cy="191" r="12"/><circle cx="190" cy="237" r="10"/><circle cx="256" cy="126" r="14"/><circle cx="322" cy="237" r="10"/><circle cx="394" cy="191" r="12"/>
-</g>
-<path d="M256 147 267 169 256 185 245 169Z" fill="#fff5d8"/>
-<path d="M145 218 179 333M367 218 333 333" stroke="#fff2cf" stroke-opacity=".25" stroke-width="5" fill="none"/>
+<rect x="19" y="19" width="474" height="474" rx="96" fill="none" stroke="#d2a454" stroke-opacity=".58" stroke-width="3"/>
+<circle cx="256" cy="256" r="154" fill="#d5a64e" opacity=".08" filter="url(#shadow)"/>
+<!-- crossed sword blades -->
+<path d="M111 113 139 119 276 258 255 279Z" fill="url(#steel)" stroke="#fff0c3" stroke-width="3" stroke-linejoin="round"/>
+<path d="M401 113 373 119 236 258 257 279Z" fill="url(#steel)" stroke="#fff0c3" stroke-width="3" stroke-linejoin="round"/>
+<path d="M111 113 139 119 127 133Z" fill="#fff5d7"/>
+<path d="M401 113 373 119 385 133Z" fill="#fff5d7"/>
+<!-- guards -->
+<path d="M157 251 194 214 211 231 174 268Q158 278 148 267Q145 259 157 251Z" fill="url(#gold)" stroke="#ffe8ae" stroke-width="4"/>
+<path d="M355 251 318 214 301 231 338 268Q354 278 364 267Q367 259 355 251Z" fill="url(#gold)" stroke="#ffe8ae" stroke-width="4"/>
+<!-- grips -->
+<path d="M145 269 165 289 112 342 92 322Z" fill="#9b6c31" stroke="#f1d18a" stroke-width="4"/>
+<path d="M367 269 347 289 400 342 420 322Z" fill="#9b6c31" stroke="#f1d18a" stroke-width="4"/>
+<path d="m104 310 30 30M116 298l30 30M376 328l30-30M388 340l30-30" stroke="#f8dfa5" stroke-width="5" stroke-linecap="round"/>
+<!-- pommels -->
+<circle cx="101" cy="333" r="17" fill="url(#gold)" stroke="#fff0bd" stroke-width="4"/>
+<circle cx="411" cy="333" r="17" fill="url(#gold)" stroke="#fff0bd" stroke-width="4"/>
+<!-- center clash -->
+<path d="m256 226 9 19 21 3-16 14 4 21-18-11-18 11 4-21-16-14 21-3Z" fill="#fff0bd" stroke="#c18e42" stroke-width="4" stroke-linejoin="round"/>
 </svg>
