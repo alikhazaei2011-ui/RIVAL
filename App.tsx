@@ -32,6 +32,7 @@ export default function App() {
   const handledAuthCodes=useRef(new Set<string>())
   useEffect(()=>{
     if(!Capacitor.isNativePlatform()||!supabase)return
+    const authClient=supabase
     let active=true
     const finishNativeOAuth=async(url:string)=>{
       try{
@@ -41,7 +42,7 @@ export default function App() {
         const authCode=callback.searchParams.get('code')
         if(!authCode||handledAuthCodes.current.has(authCode))return
         handledAuthCodes.current.add(authCode)
-        const {data,error}=await supabase.auth.exchangeCodeForSession(authCode)
+        const {data,error}=await authClient.auth.exchangeCodeForSession(authCode)
         if(error){
           handledAuthCodes.current.delete(authCode)
           if(active)setMessage('ورود کامل نشد. دوباره با گوگل وارد شو: '+error.message)
@@ -72,7 +73,7 @@ export default function App() {
       if(error)setMessage('بازیابی ورود انجام نشد: '+error.message)
       setSession(sessionData.session)
       setLoading(false)
-    }).catch((error:any)=>{
+    }).catch(()=>{
       if(active){setMessage('بازیابی حساب انجام نشد. اتصال اینترنت را بررسی کن.');setLoading(false)}
     })
     return ()=>{active=false;data.subscription.unsubscribe()}
