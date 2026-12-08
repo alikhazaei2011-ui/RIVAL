@@ -59,7 +59,7 @@ jobs:
                   </intent-filter>
           """
           if "com.alikhazaei.rival" not in source:
-              source = source.replace("</activity>", callback + "\\n        </activity>", 1)
+              source = source.replace("</activity>", callback + "\n        </activity>", 1)
               manifest.write_text(source)
           PY
 
