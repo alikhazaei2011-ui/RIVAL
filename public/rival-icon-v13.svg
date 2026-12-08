@@ -1,24 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#122b4d"/><stop offset="1" stop-color="#030b1b"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#fff0c8"/><stop offset=".52" stop-color="#e6bf78"/><stop offset="1" stop-color="#c18d4d"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142e50"/><stop offset="1" stop-color="#050d1c"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".38" stop-color="#b9c9dc"/><stop offset=".7" stop-color="#71869f"/><stop offset="1" stop-color="#edf3fb"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".45" stop-color="#e4b96c"/><stop offset="1" stop-color="#a96e32"/></linearGradient>
+ <linearGradient id="grip" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c99450"/><stop offset="1" stop-color="#704321"/></linearGradient>
 </defs>
-<rect width="512" height="512" rx="112" fill="url(#navy)"/>
-<circle cx="256" cy="256" r="190" fill="none" stroke="#d9b879" stroke-opacity=".13" stroke-width="2"/>
-<g fill="url(#gold)" stroke="#fff0d0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
- <!-- left sword: blade points upper right -->
- <path d="M104 105L332 333L356 357L326 344L302 320L91 112Z"/>
- <path d="M288 349L321 316L345 340L312 373Z"/>
- <path d="M278 359L307 388L293 402L264 373Z"/>
- <path d="M253 382L284 413L270 427L239 396Z"/>
- <path d="M232 403L260 431L247 444L219 416Z"/>
- <circle cx="211" cy="424" r="12"/>
- <!-- right sword: blade points upper left -->
- <path d="M408 105L180 333L156 357L186 344L210 320L421 112Z"/>
- <path d="M224 349L191 316L167 340L200 373Z"/>
- <path d="M234 359L205 388L219 402L248 373Z"/>
- <path d="M259 382L228 413L242 427L273 396Z"/>
- <path d="M280 403L252 431L265 444L293 416Z"/>
- <circle cx="301" cy="424" r="12"/>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="190" fill="none" stroke="#d7b574" stroke-opacity=".22" stroke-width="2"/>
+<circle cx="256" cy="256" r="174" fill="none" stroke="#d7b574" stroke-opacity=".08" stroke-width="1"/>
+<!-- crossed blades -->
+<g stroke-linejoin="round">
+ <path d="M92 91L282 258L300 277L273 267L254 249Z" fill="url(#steel)" stroke="#f3f6fb" stroke-width="3"/>
+ <path d="M420 91L230 258L212 277L239 267L258 249Z" fill="url(#steel)" stroke="#f3f6fb" stroke-width="3"/>
+ <path d="M100 101L254 249" stroke="#ffffff" stroke-opacity=".75" stroke-width="3"/>
+ <path d="M412 101L258 249" stroke="#ffffff" stroke-opacity=".75" stroke-width="3"/>
 </g>
+<!-- left sword guard and grip -->
+<g stroke="#f7dfb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M270 263Q298 284 321 309Q326 315 320 321Q314 326 308 320L257 275Z" fill="url(#gold)"/>
+ <path d="M307 304L367 364" stroke="url(#gold)" stroke-width="15"/>
+ <path d="M326 325L350 349M338 337L362 361M350 349L374 373" stroke="#68401f" stroke-width="4"/>
+ <path d="M357 355L393 391Q402 400 393 409Q384 418 375 409L339 373Z" fill="url(#gold)"/>
+ <circle cx="389" cy="405" r="8" fill="#fff0c8"/>
+</g>
+<!-- right sword guard and grip -->
+<g stroke="#f7dfb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M242 263Q214 284 191 309Q186 315 192 321Q198 326 204 320L255 275Z" fill="url(#gold)"/>
+ <path d="M205 304L145 364" stroke="url(#gold)" stroke-width="15"/>
+ <path d="M186 325L162 349M174 337L150 361M162 349L138 373" stroke="#68401f" stroke-width="4"/>
+ <path d="M155 355L119 391Q110 400 119 409Q128 418 137 409L173 373Z" fill="url(#gold)"/>
+ <circle cx="123" cy="405" r="8" fill="#fff0c8"/>
+</g>
+<!-- central crossing jewel -->
+<path d="M256 239L273 256L256 273L239 256Z" fill="url(#gold)" stroke="#fff0c8" stroke-width="3"/>
+<circle cx="256" cy="256" r="5" fill="#fff8e6"/>
 </svg>
