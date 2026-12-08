@@ -65,34 +65,19 @@ jobs:
               manifest.write_text(source)
           PY
 
-      - name: Create premium RIVAL crown launcher icon
+      - name: Create RIVAL launcher icons from the approved crown design
         run: |
-          python3 -m pip install --user Pillow
+          python3 -m pip install --user Pillow cairosvg
           python3 - <<'PY'
-          from PIL import Image, ImageDraw, ImageFilter
           from pathlib import Path
-          S = 1024
-          bg = (25, 28, 36, 255)
-          gold = (224, 184, 92, 255)
-          light = (255, 229, 166, 255)
-          darkgold = (155, 112, 43, 255)
-          im = Image.new("RGBA", (S, S), bg)
-          glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-          gd = ImageDraw.Draw(glow)
-          gd.ellipse((170, 190, 854, 874), fill=(190, 145, 65, 28))
-          im = Image.alpha_composite(im, glow.filter(ImageFilter.GaussianBlur(95)))
-          d = ImageDraw.Draw(im)
-          points = [(230,390),(150,245),(340,345),(512,155),(684,345),(874,245),(794,390),(740,690),(284,690)]
-          d.polygon(points, fill=gold, outline=light)
-          d.line(points + [points[0]], fill=light, width=15, joint="curve")
-          d.rounded_rectangle((270,635,754,735), radius=28, fill=darkgold, outline=light, width=13)
-          d.rounded_rectangle((292,650,732,700), radius=15, fill=gold)
-          for x,y,r in [(230,390,22),(340,345,19),(512,155,25),(684,345,19),(794,390,22)]:
-              d.ellipse((x-r,y-r,x+r,y+r), fill=light, outline=darkgold, width=7)
-          d.line([(230,405),(315,610)], fill=(255,238,194,190), width=10)
-          d.line([(512,195),(512,615)], fill=(255,238,194,110), width=8)
+          import cairosvg
+          from PIL import Image
+          source = Path("public/rival-crown.svg")
+          png = Path("/tmp/rival-crown.png")
+          cairosvg.svg2png(url=str(source), write_to=str(png), output_width=1024, output_height=1024)
+          im = Image.open(png).convert("RGBA")
           root = Path("android/app/src/main/res")
-          for folder,size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+          for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
               out = root / folder
               out.mkdir(parents=True, exist_ok=True)
               icon = im.resize((size,size), Image.Resampling.LANCZOS)
@@ -102,7 +87,6 @@ jobs:
           drawable.mkdir(parents=True, exist_ok=True)
           im.save(drawable / "rival_logo.png")
           adaptive = root / "mipmap-anydpi-v26"
-          adaptive.mkdir(parents=True, exist_ok=True)
           adaptive.mkdir(parents=True, exist_ok=True)
           xml = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/rival_logo_bitmap"/></adaptive-icon>'
           (adaptive / "ic_launcher.xml").write_text(xml)
