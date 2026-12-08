@@ -4,13 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.alikhazaei.rival',
   appName: 'RIVAL',
   webDir: 'dist',
-  // Load the published RIVAL app inside the native Android shell.
-  // This keeps the existing Supabase and Google sign-in origin unchanged.
-  server: {
-    url: 'https://alikhazaei2011-ui.github.io/RIVAL/',
-    cleartext: false,
-    androidScheme: 'https',
-  },
+  // Bundle the interface inside the Android app. Do not load the GitHub Pages website.
   android: {
     allowMixedContent: false,
   },
