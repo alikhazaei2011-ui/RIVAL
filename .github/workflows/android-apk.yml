@@ -38,9 +38,8 @@ jobs:
         run: npm install
 
       - name: Build web app bundled for native Android
-        run: npm run build
+        run: npm run build -- --base=./
         env:
-          CAPACITOR_BUILD: 'true'
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
