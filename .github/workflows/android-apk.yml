@@ -35,8 +35,7 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Install dependencies
-        run: |
-          npm install
+        run: npm install
 
       - name: Build web app
         run: npm run build
@@ -66,33 +65,28 @@ jobs:
               manifest.write_text(source)
           PY
 
-      - name: Apply RIVAL crown launcher icon
-        shell: bash
+      - name: Apply original RIVAL logo to Android launcher
         run: |
-          mkdir -p android/app/src/main/res/drawable
-          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
-          cat > android/app/src/main/res/drawable/rival_launcher_foreground.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp"
-              android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#D7A94F" android:pathData="M17,63 L9,32 L29,48 L25,51 L38,63 L44,49 L54,62 L64,49 L70,63 L83,51 L79,48 L99,32 L91,63 Q54,53 17,63 Z"/>
-              <path android:fillColor="#F4D184" android:pathData="M54,15 L68,41 L62,49 L54,57 L46,49 L40,41 Z"/>
-              <path android:fillColor="#080808" android:pathData="M54,29 L59,41 L54,48 L49,41 Z"/>
-              <path android:fillColor="#D7A94F" android:pathData="M24,70 Q54,63 84,70 L82,77 Q54,70 26,77 Z"/>
-          </vector>
-          EOF
-          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@android:color/black"/>
-              <foreground android:drawable="@drawable/rival_launcher_foreground"/>
-          </adaptive-icon>
-          EOF
-          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@android:color/black"/>
-              <foreground android:drawable="@drawable/rival_launcher_foreground"/>
-          </adaptive-icon>
-          EOF
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          src = Image.open("rival-logo.jpg").convert("RGBA")
+          # Keep the supplied artwork unchanged; only resize for Android density assets.
+          for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              out = Path("android/app/src/main/res") / folder
+              out.mkdir(parents=True, exist_ok=True)
+              icon = src.resize((size,size), Image.Resampling.LANCZOS)
+              icon.save(out / "ic_launcher.png")
+              icon.save(out / "ic_launcher_round.png")
+          d = Path("android/app/src/main/res/drawable-nodpi")
+          d.mkdir(parents=True, exist_ok=True)
+          src.save(d / "rival_logo.png")
+          a = Path("android/app/src/main/res/mipmap-anydpi-v26")
+          a.mkdir(parents=True, exist_ok=True)
+          (a / "ic_launcher.xml").write_text('''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/rival_logo_bitmap"/></adaptive-icon>''')
+          (a / "ic_launcher_round.xml").write_text('''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@android:color/black"/><foreground android:drawable="@drawable/rival_logo_bitmap"/></adaptive-icon>''')
+          (Path("android/app/src/main/res/drawable") / "rival_logo_bitmap.xml").write_text('''<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/rival_logo" android:gravity="center" />''')
+          PY
 
       - name: Sync Capacitor
         run: npx cap sync android
@@ -108,7 +102,7 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
- 
+
       - name: Publish direct APK download
         uses: softprops/action-gh-release@v2
         with:
