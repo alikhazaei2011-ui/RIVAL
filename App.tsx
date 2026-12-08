@@ -18,7 +18,15 @@ const today = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year
 const nav: {id:Tab;label:string;icon:any}[] = [
   {id:'home',label:'خانه',icon:Home},{id:'activities',label:'فعالیت‌ها',icon:ClipboardCheck},{id:'videos',label:'ویتو',icon:Clapperboard},{id:'chart',label:'نمودار',icon:TrendingUp}
 ]
-function BrandMark(){return <svg className="brand-logo" viewBox="0 0 64 64" role="img" aria-label="RIVAL"><path d="M32 4 54 12v17c0 14-8.8 24.7-22 31C18.8 53.7 10 43 10 29V12L32 4Z" fill="#29251f" stroke="#d8a443" strokeWidth="2.5" strokeLinejoin="round"/><path d="M21 19 43 43M43 19 21 43" stroke="#f0c875" strokeWidth="4" strokeLinecap="round"/><path d="m18 16 7 1-3 7M46 16l-7 1 3 7M18 46l7-1-3-7M46 46l-7-1 3-7" fill="none" stroke="#d8a443" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><path d="m32 25 6 7-6 7-6-7 6-7Z" fill="#f0c875"/></svg>}
+function BrandMark(){return <svg className="brand-logo" viewBox="0 0 64 64" role="img" aria-label="RIVAL">
+  <defs><linearGradient id="rivalSwordGold" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff0bd"/><stop offset=".45" stopColor="#e4bd70"/><stop offset="1" stopColor="#a8732d"/></linearGradient></defs>
+  <path d="M9 8 15 10 36 34 31 39Z" fill="url(#rivalSwordGold)" stroke="#fff0c3" strokeWidth="1"/>
+  <path d="M55 8 49 10 28 34 33 39Z" fill="url(#rivalSwordGold)" stroke="#fff0c3" strokeWidth="1"/>
+  <path d="m15 31 7-7 4 4-7 7q-4 3-6 0-1-2 2-4ZM49 31l-7-7-4 4 7 7q4 3 6 0 1-2-2-4Z" fill="#d8a443" stroke="#ffe8ae" strokeWidth="1"/>
+  <path d="m13 34 5 5-9 10-5-5ZM51 34l-5 5 9 10 5-5Z" fill="#a8732d" stroke="#f1d18a" strokeWidth="1"/>
+  <path d="m7 44 5 5M10 41l5 5M54 46l5-5M51 43l5-5" stroke="#f8dfa5" strokeWidth="1.5" strokeLinecap="round"/>
+  <path d="m32 27 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z" fill="#fff0bd" stroke="#c18e42" strokeWidth="1" strokeLinejoin="round"/>
+</svg>}
 export default function App() {
   const [session,setSession]=useState<any>(null),[loading,setLoading]=useState(true),[roomLoading,setRoomLoading]=useState(false),[room,setRoom]=useState<Room|null>(null)
   const [members,setMembers]=useState<Profile[]>([]),[tasks,setTasks]=useState<Task[]>([]),[dailyTasks,setDailyTasks]=useState<DailyTask[]>([]),[videos,setVideos]=useState<RivalVideo[]>([]),[videoCompletions,setVideoCompletions]=useState<VideoCompletion[]>([]),[ledger,setLedger]=useState<ScoreEntry[]>([]),[punishmentText,setPunishmentText]=useState('')
