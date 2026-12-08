@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b2040"/><stop offset="1" stop-color="#020817"/></linearGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1d2"/><stop offset=".52" stop-color="#e7c27d"/><stop offset="1" stop-color="#bd8745"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="190" fill="none" stroke="#d7b477" stroke-opacity=".12" stroke-width="2"/>
+<g fill="url(#metal)" stroke="#f8e6bf" stroke-opacity=".65" stroke-width="2.5" stroke-linejoin="round">
+ <!-- left sword: curved blade -->
+ <path d="M111 111 Q126 103 145 119 L269 242 Q278 252 269 261 L255 274 Q247 281 238 270 L117 145 Q101 126 111 111Z"/>
+ <!-- right sword: curved blade -->
+ <path d="M401 111 Q386 103 367 119 L243 242 Q234 252 243 261 L257 274 Q265 281 274 270 L395 145 Q411 126 401 111Z"/>
+ <!-- guards -->
+ <path d="M211 220 Q228 205 242 219 L293 270 Q302 280 291 291 Q280 302 270 291 L219 240 Q205 226 211 220Z"/>
+ <path d="M301 220 Q284 205 270 219 L219 270 Q210 280 221 291 Q232 302 242 291 L293 240 Q307 226 301 220Z"/>
+ <!-- grips -->
+ <path d="M270 286 L329 345 Q339 355 328 366 Q317 377 307 366 L248 307Z"/>
+ <path d="M242 286 L183 345 Q173 355 184 366 Q195 377 205 366 L264 307Z"/>
+ <!-- pommels -->
+ <path d="M324 337 Q339 326 350 341 Q361 352 350 367 Q339 382 324 371 Q309 360 324 337Z"/>
+ <path d="M188 337 Q173 326 162 341 Q151 352 162 367 Q173 382 188 371 Q203 360 188 337Z"/>
+</g>
+<g fill="none" stroke="#8e642f" stroke-width="4" stroke-linecap="round" opacity=".8">
+ <path d="M300 316 L321 337 M289 327 L310 348"/>
+ <path d="M212 316 L191 337 M223 327 L202 348"/>
+</g>
+</svg>
