@@ -3,16 +3,17 @@
  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142e50"/><stop offset="1" stop-color="#050d1c"/></linearGradient>
  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#71869f"/><stop offset=".48" stop-color="#ffffff"/><stop offset="1" stop-color="#9eb1c8"/></linearGradient>
  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".5" stop-color="#e4b96c"/><stop offset="1" stop-color="#a96e32"/></linearGradient>
+ <linearGradient id="guardGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4d6"/><stop offset=".35" stop-color="#ffc95e"/><stop offset="1" stop-color="#d58a27"/></linearGradient>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
 <circle cx="256" cy="256" r="190" fill="none" stroke="#d7b574" stroke-opacity=".2" stroke-width="2"/>
 <circle cx="256" cy="256" r="174" fill="none" stroke="#d7b574" stroke-opacity=".07"/>
-<!-- Two unmistakable swords: pointed blades, perpendicular crossguards, wrapped grips and pommels -->
 <g transform="translate(256 256) rotate(-43)" stroke-linejoin="round" stroke-linecap="round">
  <path d="M0-218L19-174L17 24L-17 24L-19-174Z" fill="url(#steel)" stroke="#f3f6fb" stroke-width="3"/>
  <path d="M0-205L0 18" stroke="#ffffff" stroke-opacity=".8" stroke-width="3"/>
- <path d="M-55 28Q-58 18-48 13L48 13Q58 18 55 28L42 42H-42Z" fill="url(#gold)" stroke="#fff0c8" stroke-width="3"/>
- <path d="M0 39V119" stroke="url(#gold)" stroke-width="23"/>
+ <path d="M-65 27Q-69 15-55 10L55 10Q69 15 65 27L48 45H-48Z" fill="url(#guardGold)" stroke="#fff4d6" stroke-width="5"/>
+ <path d="M-48 18H48" stroke="#fff9e8" stroke-opacity=".85" stroke-width="3"/>
+ <path d="M0 42V119" stroke="url(#gold)" stroke-width="23"/>
  <path d="M-9 51L9 64M-9 70L9 83M-9 89L9 102" stroke="#704321" stroke-width="4"/>
  <path d="M-17 117Q0 105 17 117L14 137H-14Z" fill="url(#gold)" stroke="#fff0c8" stroke-width="3"/>
  <circle cy="133" r="8" fill="#fff0c8" stroke="#a96e32" stroke-width="2"/>
@@ -20,8 +21,9 @@
 <g transform="translate(256 256) rotate(43)" stroke-linejoin="round" stroke-linecap="round">
  <path d="M0-218L19-174L17 24L-17 24L-19-174Z" fill="url(#steel)" stroke="#f3f6fb" stroke-width="3"/>
  <path d="M0-205L0 18" stroke="#ffffff" stroke-opacity=".8" stroke-width="3"/>
- <path d="M-55 28Q-58 18-48 13L48 13Q58 18 55 28L42 42H-42Z" fill="url(#gold)" stroke="#fff0c8" stroke-width="3"/>
- <path d="M0 39V119" stroke="url(#gold)" stroke-width="23"/>
+ <path d="M-65 27Q-69 15-55 10L55 10Q69 15 65 27L48 45H-48Z" fill="url(#guardGold)" stroke="#fff4d6" stroke-width="5"/>
+ <path d="M-48 18H48" stroke="#fff9e8" stroke-opacity=".85" stroke-width="3"/>
+ <path d="M0 42V119" stroke="url(#gold)" stroke-width="23"/>
  <path d="M-9 51L9 64M-9 70L9 83M-9 89L9 102" stroke="#704321" stroke-width="4"/>
  <path d="M-17 117Q0 105 17 117L14 137H-14Z" fill="url(#gold)" stroke="#fff0c8" stroke-width="3"/>
  <circle cy="133" r="8" fill="#fff0c8" stroke="#a96e32" stroke-width="2"/>
