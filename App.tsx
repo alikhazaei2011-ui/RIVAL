@@ -29,28 +29,53 @@ export default function App() {
   const [dark,setDark]=useState(false),[displayName,setDisplayName]=useState('')
   const [editName,setEditName]=useState(''),[editUsername,setEditUsername]=useState(''),[editBio,setEditBio]=useState(''),[editAvatar,setEditAvatar]=useState('avatar01'),[editFrame,setEditFrame]=useState('bronze')
   useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light'},[dark])
+  const handledAuthCodes=useRef(new Set<string>())
   useEffect(()=>{
-    if(!Capacitor.isNativePlatform())return
-    const listener=CapacitorApp.addListener('appUrlOpen',async({url})=>{
+    if(!Capacitor.isNativePlatform()||!supabase)return
+    let active=true
+    const finishNativeOAuth=async(url:string)=>{
       try{
         const callback=new URL(url)
+        const authError=callback.searchParams.get('error_description')||callback.searchParams.get('error')
+        if(authError){if(active)setMessage(decodeURIComponent(authError));return}
         const authCode=callback.searchParams.get('code')
-        if(authCode&&supabase){
-          const {error}=await supabase.auth.exchangeCodeForSession(authCode)
-          if(error)setMessage(error.message)
-          await Browser.close()
+        if(!authCode||handledAuthCodes.current.has(authCode))return
+        handledAuthCodes.current.add(authCode)
+        const {data,error}=await supabase.auth.exchangeCodeForSession(authCode)
+        if(error){
+          handledAuthCodes.current.delete(authCode)
+          if(active)setMessage('ورود کامل نشد. دوباره با گوگل وارد شو: '+error.message)
+          return
         }
-      }catch(error:any){setMessage(error?.message||'ورود با گوگل کامل نشد.')}
-    })
-    return()=>{listener.then(handle=>handle.remove())}
+        if(data.session&&active)setSession(data.session)
+        await Browser.close().catch(()=>{})
+      }catch(error:any){
+        if(active)setMessage(error?.message||'بازگشت از ورود گوگل کامل نشد.')
+      }
+    }
+    const listener=CapacitorApp.addListener('appUrlOpen',({url})=>{void finishNativeOAuth(url)})
+    void CapacitorApp.getLaunchUrl().then(launch=>{if(launch?.url)void finishNativeOAuth(launch.url)})
+    return()=>{active=false;listener.then(handle=>handle.remove())}
   },[])
 
   useEffect(()=>{const timer=window.setInterval(()=>{const day=today();setSelectedDate(current=>current===day?current:day)},30000);return()=>window.clearInterval(timer)},[])
   useEffect(()=>{
     if(!supabase){setLoading(false);return}
-    supabase.auth.getSession().then(({data})=>{setSession(data.session);setLoading(false)})
-    const {data}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(event==='SIGNED_OUT'){setRoom(null);setMembers([]);setTasks([]);setVideos([]);setVideoCompletions([]);setLedger([])}})
-    return ()=>data.subscription.unsubscribe()
+    let active=true
+    const {data}=supabase.auth.onAuthStateChange((event,next)=>{
+      if(!active)return
+      setSession(next)
+      if(event==='SIGNED_OUT'){setRoom(null);setMembers([]);setTasks([]);setVideos([]);setVideoCompletions([]);setLedger([])}
+    })
+    supabase.auth.getSession().then(({data:sessionData,error})=>{
+      if(!active)return
+      if(error)setMessage('بازیابی ورود انجام نشد: '+error.message)
+      setSession(sessionData.session)
+      setLoading(false)
+    }).catch((error:any)=>{
+      if(active){setMessage('بازیابی حساب انجام نشد. اتصال اینترنت را بررسی کن.');setLoading(false)}
+    })
+    return ()=>{active=false;data.subscription.unsubscribe()}
   },[])
   const loadRoom=async():Promise<Room|null>=>{
     if(!supabase||!session?.user)return null
