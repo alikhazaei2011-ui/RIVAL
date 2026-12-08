@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 469 469"><image href="rival-logo.jpg" width="469" height="469" preserveAspectRatio="xMidYMid meet"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#080a0f"/>
+<path d="M256 75 345 112 337 285 256 395 175 285 167 112Z" fill="none" stroke="#e0b85c" stroke-width="9" stroke-linejoin="round"/>
+<path d="m202 175-8-40 37 23 25-42 25 42 37-23-8 40Z" fill="none" stroke="#ffe19e" stroke-width="12" stroke-linejoin="round"/>
+<path d="M215 215v125m0-125h58a37 37 0 0 1 0 74h-58m43 0 64 70" fill="none" stroke="#ffe19e" stroke-width="19" stroke-linecap="square" stroke-linejoin="round"/>
+<path d="M220 374h72" stroke="#e0b85c" stroke-width="7" stroke-linecap="round"/>
+</svg>
