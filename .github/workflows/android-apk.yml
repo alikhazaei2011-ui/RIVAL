@@ -65,14 +65,14 @@ jobs:
               manifest.write_text(source)
           PY
 
-      - name: Create RIVAL launcher icons from the approved crown design
+      - name: Create RIVAL launcher icons from the previously approved gold crown logo
         run: |
           python3 -m pip install --user Pillow cairosvg
           python3 - <<'PY'
           from pathlib import Path
           import cairosvg
           from PIL import Image
-          source = Path("public/rival-crown.svg")
+          source = Path("public/rival-icon.svg")
           png = Path("/tmp/rival-crown.png")
           cairosvg.svg2png(url=str(source), write_to=str(png), output_width=1024, output_height=1024)
           im = Image.open(png).convert("RGBA")
