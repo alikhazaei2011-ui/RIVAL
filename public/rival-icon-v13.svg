@@ -1,12 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
  <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#122b4d"/><stop offset="1" stop-color="#030b1b"/></linearGradient>
- <linearGradient id="crown" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#fff0c8"/><stop offset=".52" stop-color="#e6bf78"/><stop offset="1" stop-color="#c18d4d"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#fff0c8"/><stop offset=".52" stop-color="#e6bf78"/><stop offset="1" stop-color="#c18d4d"/></linearGradient>
 </defs>
 <rect width="512" height="512" rx="112" fill="url(#navy)"/>
 <circle cx="256" cy="256" r="190" fill="none" stroke="#d9b879" stroke-opacity=".13" stroke-width="2"/>
-<path d="M111 178c-13-10-29 1-25 17l35 151c3 14 15 23 30 23h210c15 0 27-9 30-23l35-151c4-16-12-27-25-17l-74 55-51-117c-7-16-30-16-37 0l-51 117z" fill="url(#crown)" stroke="#f8e8c8" stroke-width="5" stroke-linejoin="round"/>
-<path d="M121 339h270l-7 32c-2 10-11 17-22 17H150c-11 0-20-7-22-17z" fill="#d4a65f"/>
-<path d="M139 355h234" stroke="#fff0ce" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>
-<circle cx="99" cy="184" r="13" fill="#fff0d0"/><circle cx="256" cy="112" r="14" fill="#fff0d0"/><circle cx="413" cy="184" r="13" fill="#fff0d0"/>
+<g fill="url(#gold)" stroke="#fff0d0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <!-- left sword: blade points upper right -->
+ <path d="M104 105L332 333L356 357L326 344L302 320L91 112Z"/>
+ <path d="M288 349L321 316L345 340L312 373Z"/>
+ <path d="M278 359L307 388L293 402L264 373Z"/>
+ <path d="M253 382L284 413L270 427L239 396Z"/>
+ <path d="M232 403L260 431L247 444L219 416Z"/>
+ <circle cx="211" cy="424" r="12"/>
+ <!-- right sword: blade points upper left -->
+ <path d="M408 105L180 333L156 357L186 344L210 320L421 112Z"/>
+ <path d="M224 349L191 316L167 340L200 373Z"/>
+ <path d="M234 359L205 388L219 402L248 373Z"/>
+ <path d="M259 382L228 413L242 427L273 396Z"/>
+ <path d="M280 403L252 431L265 444L293 416Z"/>
+ <circle cx="301" cy="424" r="12"/>
+</g>
 </svg>
