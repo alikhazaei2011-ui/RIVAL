@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b2040"/><stop offset="1" stop-color="#020817"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3d8"/><stop offset=".5" stop-color="#e8c47e"/><stop offset="1" stop-color="#bd8745"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="190" fill="none" stroke="#d7b477" stroke-opacity=".12" stroke-width="2"/>
+<g fill="url(#gold)" stroke="#f8e6bf" stroke-opacity=".72" stroke-width="2.5" stroke-linejoin="round">
+ <!-- curved, softly pointed blades -->
+ <path d="M119 119 Q130 112 143 125 L272 247 Q281 256 271 266 L264 273 Q255 281 246 271 L124 142 Q112 130 119 119Z"/>
+ <path d="M393 119 Q382 112 369 125 L240 247 Q231 256 241 266 L248 273 Q257 281 266 271 L388 142 Q400 130 393 119Z"/>
+ <!-- curved guards, clearly separating blade and grip -->
+ <path d="M213 224 Q232 207 249 222 L290 263 Q300 274 289 286 Q278 297 267 286 L219 238 Q207 226 213 224Z"/>
+ <path d="M299 224 Q280 207 263 222 L222 263 Q212 274 223 286 Q234 297 245 286 L293 238 Q305 226 299 224Z"/>
+ <!-- rounded, visible grips -->
+ <path d="M281 286 Q286 281 292 287 L359 354 Q367 362 358 371 Q349 380 341 372 L274 305 Q268 299 274 293Z"/>
+ <path d="M231 286 Q226 281 220 287 L153 354 Q145 362 154 371 Q163 380 171 372 L238 305 Q244 299 238 293Z"/>
+ <!-- rounded pommels -->
+ <path d="M348 345 Q359 338 367 347 Q376 356 367 365 Q358 374 349 365 Q340 356 348 345Z"/>
+ <path d="M164 345 Q153 338 145 347 Q136 356 145 365 Q154 374 163 365 Q172 356 164 345Z"/>
+</g>
+<g fill="none" stroke="#966b35" stroke-width="4" stroke-linecap="round" opacity=".85">
+ <path d="M307 320 Q319 330 329 342 M295 332 Q307 342 317 354"/>
+ <path d="M205 320 Q193 330 183 342 M217 332 Q205 342 195 354"/>
+</g>
+</svg>
