@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -103,3 +103,13 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+ 
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: RIVAL Android
+          body: Installable RIVAL Android APK. This app loads the live RIVAL service and requires an internet connection.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
+          overwrite_files: true
