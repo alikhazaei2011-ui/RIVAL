@@ -68,13 +68,18 @@ jobs:
       - name: Install image tooling
         run: python3 -m pip install --user Pillow
 
+      - name: Restore verified original logo
+        run: |
+          base64 -d rival-logo-original.b64 > rival-logo.jpg
+          file rival-logo.jpg
+          python3 -c "from PIL import Image; im=Image.open('rival-logo.jpg'); im.verify(); print('Original logo verified:', im.format, im.size)"
+
       - name: Apply original RIVAL logo to Android launcher
         run: |
           python3 - <<'PY'
           from PIL import Image
           from pathlib import Path
           src = Image.open("rival-logo.jpg").convert("RGBA")
-          # Keep the supplied artwork unchanged; only resize for Android density assets.
           for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
               out = Path("android/app/src/main/res") / folder
               out.mkdir(parents=True, exist_ok=True)
