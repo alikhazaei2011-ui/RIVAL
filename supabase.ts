@@ -9,6 +9,7 @@ export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
         persistSession: true,
+        flowType: 'pkce',
         autoRefreshToken: true,
         detectSessionInUrl: true,
       },
