@@ -65,6 +65,9 @@ jobs:
               manifest.write_text(source)
           PY
 
+      - name: Install image tooling
+        run: python3 -m pip install --user Pillow
+
       - name: Apply original RIVAL logo to Android launcher
         run: |
           python3 - <<'PY'
