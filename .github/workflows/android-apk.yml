@@ -44,6 +44,25 @@ jobs:
       - name: Create Android project
         run: npx cap add android
 
+      - name: Register native Google sign-in callback
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          source = manifest.read_text()
+          callback = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="com.alikhazaei.rival" android:host="auth" android:path="/callback" />
+                  </intent-filter>
+          """
+          if "com.alikhazaei.rival" not in source:
+              source = source.replace("</activity>", callback + "\\n        </activity>", 1)
+              manifest.write_text(source)
+          PY
+
       - name: Apply RIVAL launcher icon
         shell: bash
         run: |
