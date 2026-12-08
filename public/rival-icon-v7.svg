@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252936"/><stop offset="1" stop-color="#080a10"/></linearGradient>
+ <linearGradient id="blade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff3d4"/><stop offset="1" stop-color="#d5aa67"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9b7"/><stop offset="1" stop-color="#b77c35"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="19" y="19" width="474" height="474" rx="96" fill="none" stroke="#d6ad65" stroke-opacity=".55" stroke-width="3"/>
+<!-- Bold, clean crossed-swords line mark -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <!-- blades: long and slightly tapered, crossing in the center -->
+ <path d="M142 126 L253 237" stroke="url(#blade)" stroke-width="21"/>
+ <path d="M142 126 L169 134 L153 160 Z" fill="#fff1d2" stroke="#fff1d2" stroke-width="3"/>
+ <path d="M370 126 L259 237" stroke="url(#blade)" stroke-width="21"/>
+ <path d="M370 126 L343 134 L359 160 Z" fill="#fff1d2" stroke="#fff1d2" stroke-width="3"/>
+ <!-- cross guards -->
+ <path d="M229 225 L277 273" stroke="url(#gold)" stroke-width="19"/>
+ <path d="M283 225 L235 273" stroke="url(#gold)" stroke-width="19"/>
+ <!-- short, visible grips -->
+ <path d="M277 273 L347 343" stroke="url(#gold)" stroke-width="24"/>
+ <path d="M235 273 L165 343" stroke="url(#gold)" stroke-width="24"/>
+ <!-- grip detail -->
+ <path d="M296 292 L314 274 M314 310 L332 292 M184 292 L166 274 M202 310 L184 292" stroke="#76502d" stroke-width="5"/>
+ <!-- pommels -->
+ <circle cx="360" cy="356" r="17" fill="url(#gold)" stroke="#f4d9a2" stroke-width="4"/>
+ <circle cx="152" cy="356" r="17" fill="url(#gold)" stroke="#f4d9a2" stroke-width="4"/>
+</g>
+</svg>
