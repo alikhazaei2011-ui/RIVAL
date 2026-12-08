@@ -8,5 +8,7 @@
   "orientation": "portrait",
   "background_color": "#080808",
   "theme_color": "#080808",
-  "icons": [{"src": "/RIVAL/rival-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+  "icons": [
+    {"src": "/RIVAL/rival-icon.svg", "sizes": "192x192 512x512", "type": "image/svg+xml", "purpose": "any"}
+  ]
 }
