@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rival-pwa-v11';
+const CACHE_NAME = 'rival-pwa-v12';
 const APP_BASE = '/RIVAL/';
 const APP_SHELL = [APP_BASE];
 
