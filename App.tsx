@@ -234,11 +234,38 @@ function UsersIcon(){return <UserRound/>}
 function AvatarArt({avatar,frame,compact=false}:{avatar:string;frame:string;compact?:boolean}) {
   const emojis=["🔥","⚡","👑","💎","🐉","🦂","☄️","🦁","🐺","🦅","🛡️","🌙","☀️","🪐","🌊","🧊","♟️","🏆","🚀","🔱"];
   const colors=["#ff6a24","#e8bd42","#9b6cff","#49c7ff","#ff4c72","#45d6a5","#a78bfa","#e6a84b","#8ba4c8","#d2d7e2","#d8a443","#8d78e8","#ffc65c","#6b9cff","#26b9c9","#8ce4ff","#b5a7a0","#f2c14e","#7c8dff","#f08acb"];
-  const frameColors:Record<string,string>={none:"#9ca3af",bronze:"#b87942",silver:"#cbd5e1",gold:"#eabf45",diamond:"#6ee7f9",ruby:"#fb456f",emerald:"#36d399",sapphire:"#4f8cff",amethyst:"#a78bfa",obsidian:"#64748b",plasma:"#d946ef",inferno:"#f97316",arctic:"#67e8f9",toxic:"#a3e635",royal:"#f5d16b",cosmic:"#818cf8",prism:"#f0abfc",titanium:"#94a3b8",celestial:"#fbbf24",legend:"#fb7185",titan:"#e2e8f0"};
-  const frameColor=frameColors[frame]||"#d8a443";
+  const frames:Record<string,{c:string;dark:string;light:string;style:number}>={
+    bronze:{c:"#b87942",dark:"#633719",light:"#f4c18a",style:0},silver:{c:"#cbd5e1",dark:"#596575",light:"#ffffff",style:1},
+    gold:{c:"#eabf45",dark:"#80520e",light:"#fff0a8",style:2},diamond:{c:"#6ee7f9",dark:"#087c9d",light:"#e8ffff",style:3},
+    ruby:{c:"#fb456f",dark:"#76142e",light:"#ffc0cf",style:0},emerald:{c:"#36d399",dark:"#07583d",light:"#b6ffe0",style:1},
+    sapphire:{c:"#4f8cff",dark:"#173a83",light:"#c6dcff",style:2},amethyst:{c:"#a78bfa",dark:"#4c2b91",light:"#e5d9ff",style:3},
+    obsidian:{c:"#94a3b8",dark:"#171c2a",light:"#d9e1ef",style:0},plasma:{c:"#d946ef",dark:"#65106d",light:"#ffc2ff",style:1},
+    inferno:{c:"#f97316",dark:"#7c210b",light:"#ffd0a1",style:2},arctic:{c:"#67e8f9",dark:"#155e75",light:"#e0fcff",style:3},
+    toxic:{c:"#a3e635",dark:"#365314",light:"#eaffb5",style:0},royal:{c:"#f5d16b",dark:"#6d4c12",light:"#fff5c5",style:1},
+    cosmic:{c:"#818cf8",dark:"#312e81",light:"#dddfff",style:2},prism:{c:"#f0abfc",dark:"#6b287b",light:"#fff0ff",style:3},
+    titanium:{c:"#94a3b8",dark:"#374151",light:"#f8fafc",style:0},celestial:{c:"#fbbf24",dark:"#713f12",light:"#fff7c2",style:1},
+    legend:{c:"#fb7185",dark:"#881337",light:"#ffe0e8",style:2},titan:{c:"#e2e8f0",dark:"#334155",light:"#ffffff",style:3}
+  };
   const n=Math.max(0,Number(avatar.replace("avatar",""))-1)%emojis.length;
-  const glow=colors[n];
-  return <div className={"avatar-art emoji-avatar frame-"+frame+(compact?" compact":"")} style={{background:"radial-gradient(circle at 34% 24%,"+glow+"88,#20202b 68%)",display:"grid",placeItems:"center",overflow:"hidden",borderRadius:"50%",boxShadow:"inset 0 2px 8px #ffffff55,0 0 0 3px #111827,0 0 0 5px "+frameColor+",0 5px 18px "+frameColor+"88",border:"2px solid "+frameColor,outline:"1px solid "+frameColor+"88",outlineOffset:"3px"}}>
-    <span role="img" aria-label={"RIVAL avatar "+(n+1)} style={{fontSize:compact?"1.2rem":"2.65rem",lineHeight:1,filter:"drop-shadow(0 3px 1px #fff8) drop-shadow(0 7px 3px #000b) drop-shadow(0 0 10px "+glow+")",transform:"translateY(0) scale(.96)",textShadow:"0 2px 0 #ffffff66,0 5px 2px #0009"}}>{emojis[n]}</span>
+  const glow=colors[n], f=frames[frame];
+  const ornaments=Array.from({length:16},(_,i)=>{const angle=(i*22.5-90)*Math.PI/180;const x=50+39*Math.cos(angle),y=50+39*Math.sin(angle);return <g key={i} transform={`translate(${x} ${y}) rotate(${i*22.5})`}><circle r="2.1" fill={f?.light||"#cbd5e1"} stroke={f?.dark||"#64748b"} strokeWidth=".8"/><path d="M0 -4.5 2.2 0 0 4.5 -2.2 0Z" fill={f?.c||"#9ca3af"} stroke={f?.light||"#fff"} strokeWidth=".5"/></g>});
+  return <div className={"avatar-art emoji-avatar frame-"+frame+(compact?" compact":"")}>
+    <div className="avatar-core" style={{background:`radial-gradient(circle at 32% 22%,${glow} 0%,#343442 58%,#15151d 100%)`,boxShadow:`inset 0 3px 8px #ffffff45, inset 0 -7px 12px #0008,0 2px 8px #0008`}}>
+      <span role="img" aria-label={"RIVAL avatar "+(n+1)} style={{filter:"drop-shadow(0 3px 2px #0009)",textShadow:"0 2px 0 #ffffff66",fontSize:compact?"1.2rem":"2.65rem"}}>{emojis[n]}</span>
+    </div>
+    {f&&<svg className="avatar-frame-art" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><linearGradient id={"frameMetal-"+frame} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={f.light}/><stop offset=".24" stopColor={f.c}/><stop offset=".5" stopColor={f.dark}/><stop offset=".72" stopColor={f.light}/><stop offset="1" stopColor={f.dark}/></linearGradient></defs>
+      <circle cx="50" cy="50" r="47" fill="none" stroke={f.dark} strokeWidth="7"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke={"url(#frameMetal-"+frame+")"} strokeWidth="5.5"/>
+      <circle cx="50" cy="50" r="42.5" fill="none" stroke={f.light} strokeWidth="1.2"/>
+      <circle cx="50" cy="50" r="39.5" fill="none" stroke={f.dark} strokeWidth="1.6"/>
+      <circle cx="50" cy="50" r="36.8" fill="none" stroke={f.c} strokeWidth="1" strokeDasharray={f.style===1?"1.8 1.8":f.style===2?"3 1":"none"}/>
+      {ornaments}
+      {[0,90,180,270].map((deg,i)=><g key={i} transform={`rotate(${deg} 50 50)`}><path d="M50 3 C44 8 44 12 50 16 C56 12 56 8 50 3Z" fill={f.c} stroke={f.light} strokeWidth="1"/><circle cx="50" cy="8" r="1.8" fill={f.light}/></g>)}
+      {f.style===0&&<circle cx="50" cy="50" r="44.5" fill="none" stroke={f.light} strokeWidth="1.2" strokeDasharray="2 3"/>}
+      {f.style===1&&<circle cx="50" cy="50" r="33.5" fill="none" stroke={f.light} strokeWidth="1.4" strokeDasharray="5 2"/>}
+      {f.style===2&&<path d="M50 5 Q58 12 50 19 Q42 12 50 5 M95 50 Q88 58 81 50 Q88 42 95 50 M50 95 Q42 88 50 81 Q58 88 50 95 M5 50 Q12 42 19 50 Q12 58 5 50" fill={f.c} stroke={f.light} strokeWidth="1.3"/>}
+      {f.style===3&&<circle cx="50" cy="50" r="30.5" fill="none" stroke={f.light} strokeWidth="2" strokeDasharray="1 3"/>}
+    </svg>}
   </div>
 }
