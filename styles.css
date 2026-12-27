@@ -306,3 +306,15 @@ button,input,select,textarea{font-family:inherit}
 .home-competition-layout .room-code{margin-top:12px!important}
 .home-columns.home-competition-layout+.stats-grid{margin:14px 0 18px!important;gap:12px!important}
 @media(max-width:520px){.home-competition-layout>.section-card{padding:15px!important}.home-competition-layout .table-head,.home-competition-layout .table-row{grid-template-columns:40px minmax(0,1fr) 65px!important;padding:10px 7px!important}.home-competition-layout .table-row{min-height:0!important}.home-competition-layout .table-row>strong{font-size:13px!important;font-weight:600!important;padding:0!important}.home-competition-layout .rank-person{font-size:10px!important;gap:6px!important}.home-columns.home-competition-layout+.stats-grid{gap:8px!important}}
+/* Distinct portrait medallion and raised ornamental frame */
+.avatar-art.emoji-avatar{position:relative;display:inline-block;flex:0 0 auto;overflow:visible!important;padding:0!important;border:0!important;border-radius:50%;background:transparent!important;box-shadow:none!important;isolation:isolate}
+.avatar-art .avatar-core{position:absolute;inset:18%;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:1px solid #ffffff55;z-index:1}
+.avatar-art .avatar-core span{line-height:1;transform:translateY(-1px)}
+.avatar-art .avatar-frame-art{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0!important;overflow:visible;z-index:2;filter:drop-shadow(0 3px 3px #0008) drop-shadow(0 0 2px #fff5)}
+.avatar-art.frame-none .avatar-core{inset:7%;border:1px solid #ffffff45}
+.avatar-art.compact .avatar-core{inset:19%}
+.avatar-art.compact .avatar-core span{font-size:1.15rem!important}
+.profile-card .avatar-art:not(.compact){width:104px;height:104px;padding:0;margin:0 auto 13px}
+.avatar-choice .avatar-art.compact{width:54px;height:54px;min-width:54px}
+.frame-choice .avatar-art.compact{width:66px;height:66px;min-width:66px}
+.rank-person .avatar-art.compact,.table-row .avatar-art.compact{width:38px;height:38px;min-width:38px;padding:0!important;box-shadow:none!important}
